@@ -264,7 +264,13 @@ test('question generators produce valid, in-scope questions on every run', async
       return Number(m[4]) === (m[2] === '+' ? Number(m[1]) + Number(m[3]) : Number(m[1]) - Number(m[3]));
     }
     const chapters = NQ.content.listChapters();
-    check(chapters.length >= 9, 'expected at least 9 chapters, got ' + chapters.length);
+    check(chapters.length >= 18, 'expected at least 18 chapters, got ' + chapters.length);
+    /* The three fraction chapters are the last three, in journey order, with their real titles. */
+    const lastThree = chapters.slice(-3);
+    check(lastThree.map((c) => c.id).join(',') === 'fraction-halves,fraction-parts,fraction-compare',
+      'unexpected trailing chapters: ' + lastThree.map((c) => c.id).join(','));
+    check(lastThree.map((c) => c.title).join(',') === 'Pizza Piazza,Choco Creek,Fraction Ferry',
+      'unexpected trailing titles: ' + lastThree.map((c) => c.title).join(','));
     chapters.forEach((ch) => {
       check(Array.isArray(ch.teach) && ch.teach.length >= 3, ch.id + ': needs at least 3 teach slides');
       check(!!NQ.games.get(ch.game), ch.id + ': game is not registered: ' + ch.game);
