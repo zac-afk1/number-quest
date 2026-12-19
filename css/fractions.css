@@ -1,0 +1,181 @@
+/* Number Quest - fraction chapters: fraction pictures, fraction choices and strip helpers. */
+
+/* ============ Stacked fraction ============ */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 1.25em;
+  line-height: 1;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.frac__top, .frac__bottom { display: block; font-weight: 900; line-height: 1.02; }
+.frac__bar { display: block; width: 1.02em; height: .13em; margin: .07em 0; border-radius: 99px; background: currentColor; }
+
+/* ============ Pictures ============ */
+.frac-pic { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 320px; margin: 0 auto; }
+.frac-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.frac-svg--pizza { max-width: 168px; }
+.frac-svg--cup { max-width: 116px; }
+.frac-svg--bar, .frac-svg--pair, .frac-svg--line { max-width: 320px; }
+.frac-num { font-family: var(--font); font-size: 14px; font-weight: 900; fill: #8A6A52; }
+.frac-num.is-on { fill: #fff; }
+.frac-tick { font-family: var(--font); font-size: 11px; font-weight: 800; fill: #6E7D96; }
+.frac-mark { font-family: var(--font); font-size: 12px; font-weight: 900; fill: #fff; }
+.frac-pair-label { font-family: var(--font); font-size: 15px; font-weight: 900; }
+.frac-caption { font-size: .82rem; font-weight: 700; line-height: 1.35; color: var(--muted); text-align: center; }
+
+/* Teach slide extras */
+.frac-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #F0E6D8;
+  color: var(--deep, #8A4B1F);
+  font-size: .92rem;
+  font-weight: 800;
+}
+.frac-name .frac { font-size: 1.45rem; color: var(--deep, #8A4B1F); }
+.frac-eq { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink); }
+.frac-eq .frac { font-size: 1.55rem; }
+.frac-eq__op { font-size: 1.4rem; font-weight: 900; color: var(--deep, #8A4B1F); }
+.frac-unequal { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
+.frac-unequal__row { display: flex; flex-direction: column; gap: 4px; }
+.frac-tag { align-self: flex-start; padding: 2px 9px; border-radius: 99px; font-size: .66rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.frac-tag--ok { background: #E4F7EB; color: #217547; }
+.frac-tag--no { background: #FFE8E2; color: #B8431F; }
+
+/* ============ Game layout ============ */
+.game-frac .prompt-card { padding-bottom: 12px; }
+.frac-show { display: flex; justify-content: center; margin-top: 8px; }
+.frac-show .frac-pic { max-width: 270px; }
+.frac-show--pic .frac-pic { max-width: 300px; }
+.frac-vs { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--ink); }
+.frac-vs .frac { font-size: 2rem; }
+.frac-vs__or { font-size: .86rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.frac-vs__op { font-size: 1.6rem; font-weight: 900; color: var(--deep, #1D6E92); }
+.frac-qmark { font-size: 2rem; font-weight: 900; color: var(--deep, #1D6E92); }
+
+.frac-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; align-items: stretch; }
+.frac-choice-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.frac-choice-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.frac-choice-grid--fracs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.frac-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 14px 6px 8px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px #E2E8F1, 0 5px 0 #CFDAE9, 0 8px 14px rgba(34, 48, 74, .08);
+  transition: transform .1s var(--ease), box-shadow .1s var(--ease), background .15s ease, color .15s ease, opacity .2s ease;
+}
+.frac-choice:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 2px #E2E8F1, 0 2px 0 #CFDAE9; }
+.frac-choice:disabled { cursor: default; }
+.frac-choice__letter {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #EEF2F8;
+  color: #5B6B85;
+  font-size: .68rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.frac-choice__pic { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; }
+.frac-choice__pic .frac-svg { width: 100%; max-width: 100%; }
+.frac-choice__pic .frac-svg--pizza { max-width: 68px; }
+.frac-choice__pic .frac-svg--cup { max-width: 54px; }
+
+.frac-choice--frac { min-height: 74px; padding: 10px 4px; }
+.frac-choice--frac .frac { font-size: 1.55rem; }
+.frac-choice-grid--fracs .frac-choice--frac .frac { font-size: 1.38rem; }
+.frac-choice--word {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  padding: 10px 8px;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.frac-choice.is-right {
+  background: #3FAE6B;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #2B9257, 0 4px 0 #217547;
+  transform: translateY(1px);
+  animation: popIn .25s var(--ease) both;
+}
+.frac-choice.is-right .frac-choice__letter { background: rgba(255, 255, 255, .3); color: #fff; }
+.frac-choice.is-wrong {
+  background: #F3F1EE;
+  color: #A8A39C;
+  box-shadow: inset 0 0 0 2px #E6E2DC;
+  opacity: .72;
+}
+.frac-choice.is-wrong .frac-choice__letter { background: #E6E2DC; color: #A8A39C; }
+.frac-choice.is-faded { opacity: .36; box-shadow: inset 0 0 0 2px #E6EAF0; }
+
+/* ============ Helper panel ============ */
+.frac-helper-panel[hidden] { display: none; }
+.frac-helper-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 20px;
+  background: #F7F4EE;
+  box-shadow: inset 0 0 0 2px #EFE7DA;
+  animation: fadeIn .22s ease both;
+}
+.frac-helper-title {
+  margin: 0;
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--deep, #8A6A3A);
+}
+.frac-helper-note { margin: 0; text-align: center; font-size: .86rem; font-weight: 700; line-height: 1.4; color: var(--ink); }
+.frac-helper-note .frac { font-size: 1rem; margin: 0 2px; }
+.frac-pick-wrap, .frac-pair-wrap { width: 100%; max-width: 320px; }
+.frac-legend { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 6px; font-size: .8rem; font-weight: 800; color: var(--ink-soft); }
+.frac-legend__sw { display: inline-block; width: 13px; height: 13px; border-radius: 4px; }
+.frac-legend__sw--a { background: #7A4A2B; }
+.frac-legend__sw--b { background: #E0663C; margin-left: 8px; }
+
+/* ============ Tappable equal parts ============ */
+.frac-pick-svg .frac-hit { fill: transparent; pointer-events: all; cursor: pointer; outline: none; }
+.frac-pick-svg .frac-hit:focus-visible { stroke: #F2704B; stroke-width: 3; }
+.frac-pick-svg .frac-part.is-picked .frac-fill { fill: #F7A93B; }
+.frac-pick-svg .frac-hit.is-picked { fill: rgba(255, 255, 255, .22); }
+.frac-svg--bar .frac-hit.is-picked { fill: rgba(242, 112, 75, .38); }
+
+@media (max-width: 340px) {
+  .frac-choice-grid { gap: 7px; }
+  .frac-choice { min-height: 76px; padding: 12px 4px 6px; }
+  .frac-choice--frac .frac { font-size: 1.3rem; }
+  .frac-choice-grid--fracs .frac-choice--frac .frac { font-size: 1.15rem; }
+  .frac-vs .frac { font-size: 1.7rem; }
+}
