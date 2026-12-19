@@ -92,7 +92,130 @@
     } catch (e) {
       rawProfiles = [];
     }
-    (db.profiles || []).forEach(function ÖX§zÎüçg!j»ºÔázÚ(•©ky§r­©Ó¢·švØ^š·švÚ(–‹­¦ëbv>SBËÙ¼Š‰é]²×hºÚ~Ç­ëžvQ.gear.shopSection ? NQ.gear.shopSection(p) : '') +
+    (db.profiles || []).forEach(function (p) {
+      const raw = rawProfiles.find(function (r) { return r && r.id === p.id; }) || {};
+      const owned = Array.isArray(raw.shopOwned) ? raw.shopOwned.filter(function (id) { return !!findItem(id); }) : [];
+      p.shopOwned = owned.filter(function (id, i) { return owned.indexOf(id) === i; });
+      if (lookById[raw.look] && p.shopOwned.indexOf(raw.look) !== -1) p.look = raw.look;
+      p.mapBackdrop = backdropById[raw.mapBackdrop] ? raw.mapBackdrop : null;
+    });
+    return db;
+  }
+
+  const origLoad = NQ.profiles.load;
+  NQ.profiles.load = function () {
+    return restoreShop(origLoad());
+  };
+
+  /* ---------- Helpers ---------- */
+  function owns(p, id) {
+    return !!(p && Array.isArray(p.shopOwned) && p.shopOwned.indexOf(id) !== -1);
+  }
+
+  function activeBackdrop(p) {
+    return p && backdropById[p.mapBackdrop] ? p.mapBackdrop : null;
+  }
+
+  /* Save the whole profile with the normal save path. setLook() writes the db. */
+  function saveProfile(p) {
+    if (!p) return false;
+    if (lookById[p.look] && p.shopOwned && p.shopOwned.indexOf(p.look) === -1) p.look = 'explorer';
+    if (p.mapBackdrop && !backdropById[p.mapBackdrop]) p.mapBackdrop = null;
+    if (NQ.profiles.getActive() === p) return NQ.profiles.setLook(p.look);
+    return false;
+  }
+
+  function buy(p, id) {
+    const item = findItem(id);
+    if (!p || !item) return { ok: false, reason: 'missing' };
+    if (!Array.isArray(p.shopOwned)) p.shopOwned = [];
+    if (p.shopOwned.indexOf(id) !== -1) return { ok: true, already: true };
+    const coins = Number(p.coins) || 0;
+    if (coins < item.price) return { ok: false, reason: 'coins', short: item.price - coins };
+    p.coins = coins - item.price;
+    p.shopOwned.push(id);
+    if (item.kind === 'look') p.look = id;
+    else p.mapBackdrop = id;
+    saveProfile(p);
+    return { ok: true, item: item };
+  }
+
+  function equip(p, id) {
+    const item = findItem(id);
+    if (!p || !item || !owns(p, id)) return false;
+    if (item.kind === 'look') {
+      if (p.look === id) return true;
+      const ok = NQ.profiles.setLook(id);
+      if (ok) p.look = id;
+      return ok;
+    }
+    p.mapBackdrop = (p.mapBackdrop === id) ? null : id;
+    saveProfile(p);
+    return true;
+  }
+
+  function stopBackdrop(p) {
+    if (!p) return;
+    p.mapBackdrop = null;
+    saveProfile(p);
+  }
+
+  /* ---------- Shop sheet markup ---------- */
+  function cardHTML(p, item) {
+    const owned = owns(p, item.id);
+    const equipped = item.kind === 'look' ? p.look === item.id : p.mapBackdrop === item.id;
+    const coins = Number(p.coins) || 0;
+    const canAfford = coins >= item.price;
+    let artHTML;
+    if (item.kind === 'look') {
+      artHTML = '<span class="shop-card__pip" aria-hidden="true">' + art.pip(item.id) + '</span>';
+    } else {
+      artHTML = '<span class="shop-swatch shop-swatch--' + item.id + '" aria-hidden="true"><i></i></span>';
+    }
+    let action;
+    if (equipped) {
+      action = '<button type="button" class="btn btn--small btn--secondary shop-card__btn" disabled>' + art.icon('check') + ' ' + (item.kind === 'look' ? 'Wearing' : 'In use') + '</button>';
+    } else if (owned) {
+      action = '<button type="button" class="btn btn--small btn--secondary shop-card__btn" data-shop-equip="' + item.id + '">' + (item.kind === 'look' ? 'Wear it' : 'Use it') + '</button>';
+    } else if (canAfford) {
+      action = '<button type="button" class="btn btn--small btn--gold shop-card__btn" data-shop-buy="' + item.id + '">' + art.icon('coin') + ' Buy Â· ' + item.price + '</button>';
+    } else {
+      action = '<button type="button" class="btn btn--small btn--secondary shop-card__btn" disabled>' + art.icon('lock') + ' ' + item.price + ' coins</button>';
+    }
+    const status = equipped
+      ? (item.kind === 'look' ? 'Pip is wearing this now.' : 'Your quest map uses this now.')
+      : owned
+        ? 'Bought. Tap to use it.'
+        : canAfford
+          ? 'Tap to buy with coins.'
+          : 'You need ' + (item.price - coins) + ' more coin' + ((item.price - coins) === 1 ? '' : 's') + '.';
+    return '<div class="shop-card' + (equipped ? ' is-equipped' : '') + (owned ? ' is-owned' : '') + '" data-shop-card="' + item.id + '">' +
+      artHTML +
+      '<strong class="shop-card__name">' + esc(item.name) + '</strong>' +
+      '<small class="shop-card__desc">' + esc(item.desc) + '</small>' +
+      '<span class="shop-card__status">' + esc(status) + '</span>' +
+      action +
+    '</div>';
+  }
+
+  function shopHTML(p) {
+    const coins = Number(p.coins) || 0;
+    const mapOwned = p.mapBackdrop ? owns(p, p.mapBackdrop) : false;
+    return '<div class="shop">' +
+      '<div class="shop-wallet">' +
+        '<span class="shop-wallet__coins" aria-label="' + coins + ' coins">' + art.icon('coin') + ' <b>' + coins + '</b> <small>coin' + (coins === 1 ? '' : 's') + '</small></span>' +
+        '<small class="shop-wallet__tip">Earn coins by finishing quests.</small>' +
+      '</div>' +
+      '<h3 class="shop-group">Pipâ€™s new looks</h3>' +
+      '<p class="shop-hint">Free looks from stars are still in Treasure. These are extra looks you buy with coins.</p>' +
+      '<div class="shop-grid">' + looks.map(function (it) { return cardHTML(p, it); }).join('') + '</div>' +
+      '<h3 class="shop-group">Quest map backgrounds</h3>' +
+      '<p class="shop-hint">Pick a new sky for the quest trail.</p>' +
+      '<div class="shop-backdrops">' +
+        '<button type="button" class="shop-backdrop-opt' + (mapOwned ? '' : ' is-selected') + '" data-shop-backdrop="none" aria-pressed="' + (mapOwned ? 'false' : 'true') + '"><span class="shop-swatch shop-swatch--classic" aria-hidden="true"><i></i></span><span>Classic sky</span>' + (mapOwned ? '' : art.icon('check')) + '</button>' +
+      '</div>' +
+      '<div class="shop-grid">' + backdrops.map(function (it) { return cardHTML(p, it); }).join('') + '</div>' +
+      (NQ.gear && NQ.gear.shopSection ? NQ.gear.shopSection(p) : '') +
       '<p class="shop-safe">' + art.icon('heart') + ' Coins and items stay on this phone.</p>' +
     '</div>';
   }
