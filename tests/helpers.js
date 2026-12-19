@@ -57,10 +57,23 @@ async function createProfile(page, name = 'Mia', avatar = 'rosy') {
   await expect(page.locator('#screen-map .player-chip')).toContainText(name);
 }
 
+async function typeGateAnswer(page, gate, answer) {
+  const str = String(answer);
+  for (const ch of str) {
+    let sel;
+    if (ch === '-') sel = '.key-btn[data-digit="-"]';
+    else if (ch === '.') sel = '.key-btn[data-digit="."]';
+    else sel = '.key-btn[data-digit="' + ch + '"]';
+    await gate.locator(sel).click();
+  }
+  await gate.locator('[data-action="gate-enter"]').click();
+}
+
 async function passGate(page) {
   const gate = page.locator('.modal-backdrop[data-modal="parent-gate"]');
   await expect(gate).toBeVisible();
-  await gate.locator('[data-gate-answer="42"]').click();
+  const answer = await page.evaluate(() => (window.NQ.gate.currentQuestion ? window.NQ.gate.currentQuestion.answer : null));
+  await typeGateAnswer(page, gate, answer);
   await expect(page.locator('#screen-parent')).toHaveClass(/is-active/);
 }
 
