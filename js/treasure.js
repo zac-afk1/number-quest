@@ -61,6 +61,7 @@
           '<div class="section-head"><h2>Badges</h2><span>' + owned.length + ' of ' + NQ.rewards.badges.length + ' earned</span></div>' +
           '<div class="badge-grid">' + badgeCards + '</div>' +
         '</section>' +
+        (NQ.gear && NQ.gear.treasureSections ? NQ.gear.treasureSections(p) : '') +
         '<p class="privacy-note">' + art.icon('heart') + ' Everything here is saved on this phone.</p>' +
       '</div>' +
       NQ.ui.bottomNav('treasure');
