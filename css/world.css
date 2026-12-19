@@ -116,7 +116,7 @@
 .story-card.is-complete .story-progress { color: #432605; }
 .story-card.is-complete .story-sun { background: radial-gradient(circle at 38% 38%, rgba(255, 250, 220, .95), rgba(255, 240, 170, .55) 48%, rgba(255, 240, 170, 0) 72%); }
 
-.topic-banner { display: flex; align-items: center; gap: 10px; margin: 15px 22px 2px; }
+topic-banner { display: flex; align-items: center; gap: 10px; margin: 15px 22px 2px; }
 .topic-banner__line { flex: 1; height: 2px; border-radius: 99px; background: repeating-linear-gradient(90deg, #E4D6C3 0 6px, transparent 6px 12px); }
 .topic-banner__text { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8B7A64; white-space: nowrap; }
 
@@ -465,6 +465,22 @@
 .gate-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 2px #DCE4EF, 0 1px 0 #D0DAE9; }
 .gate-btn.is-wrong { opacity: .45; box-shadow: inset 0 0 0 2px #F1C9C1; background: #FFF7F4; color: #9A5A50; }
 .gate-error { margin-top: 10px; font-size: .88rem; font-weight: 700; color: #B23B2B; }
+.gate-answer {
+  min-height: 48px;
+  margin: 10px auto 12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #E1E8F2;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--teal-deep);
+  font-variant-numeric: tabular-nums;
+  max-width: 220px;
+}
+.gate-keypad { margin-top: 4px; }
+.gate-difficulty { display: flex; gap: 8px; }
+.gate-difficulty .mini-btn { flex: 1; min-height: 40px; }
 .reset-confirm .modal-actions { margin-top: 16px; }
 
 /* Small phone tweaks */
