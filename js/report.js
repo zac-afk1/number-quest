@@ -68,6 +68,19 @@
     }
     if (p.title) lines.push('Title: ' + p.title);
     lines.push('');
+    lines.push('FLASHCARDS');
+    ['multiplication', 'division'].forEach(function (op) {
+      const label = op === 'multiplication' ? 'Multiplication' : 'Division';
+      const d = (p.flashcards && p.flashcards[op]) ? p.flashcards[op] : null;
+      if (!d) { lines.push('- ' + label + ': not started yet'); return; }
+      const parts = [];
+      if (d.bestTimed) parts.push('Best timed: ' + d.bestTimed + ' (streak ' + (d.bestTimedStreak || 0) + ')');
+      if (d.timedPlays) parts.push(d.timedPlays + ' timed play' + (d.timedPlays === 1 ? '' : 's'));
+      if (d.practiceCards) parts.push(d.practiceCards + ' practice card' + (d.practiceCards === 1 ? '' : 's'));
+      if (!parts.length) parts.push('not started yet');
+      lines.push('- ' + label + ': ' + parts.join(', '));
+    });
+    lines.push('');
     lines.push('SKILLS (first-try accuracy and plays)');
     chapters.forEach(function (c, i) {
       const r = progress[c.id];
