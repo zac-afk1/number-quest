@@ -66,6 +66,36 @@
     '</div>';
   }
 
+  function voiceRow(name, label, selected) {
+    return '<div class="voice-row' + (selected ? ' is-selected' : '') + '" data-voice-name="' + esc(name == null ? '' : name) + '" data-testid="voice-row">' +
+      '<span class="voice-name">' + esc(label) + '</span>' +
+      '<button type="button" class="mini-btn" data-action="voice-preview" data-voice-name="' + esc(name == null ? '' : name) + '" data-sfx="none">Hear it</button>' +
+      '<button type="button" class="mini-btn' + (selected ? ' is-selected' : '') + '" data-action="voice-choose" data-voice-name="' + esc(name == null ? '' : name) + '" data-sfx="none">' + (selected ? 'Selected' : 'Choose') + '</button>' +
+    '</div>';
+  }
+
+  function voicePickerSection() {
+    if (!NQ.readAloud || !NQ.readAloud.hasApi || !NQ.readAloud.hasApi()) return '';
+    const selected = NQ.readAloud.selectedVoiceName();
+    const voices = (NQ.readAloud.englishVoices ? NQ.readAloud.englishVoices() : []);
+    let body = '';
+    if (!voices.length) {
+      body = '<p class="panel-text" data-testid="voice-empty-note">No voices found yet. They load when the page finishes loading.</p>';
+    } else {
+      const rows = [];
+      rows.push(voiceRow(null, 'Default (phone voice)', selected === null));
+      voices.forEach(function (v) {
+        rows.push(voiceRow(v.name, v.name, selected === v.name));
+      });
+      body = '<div class="voice-list" data-testid="voice-list">' + rows.join('') + '</div>';
+    }
+    return '<section class="panel parent-panel" data-testid="voice-picker">' +
+      '<div class="section-head"><h2>Reading voice</h2><span>For Read to me</span></div>' +
+      '<p class="panel-text">Choose the voice that reads lessons aloud. Applies to every child on this phone.</p>' +
+      body +
+    '</section>';
+  }
+
   function render() {
     const root = document.getElementById('screen-parent');
     if (!root) return;
@@ -120,6 +150,8 @@
         '</section>' +
 
         (NQ.report && NQ.report.panel ? NQ.report.panel(p) : '') +
+
+        voicePickerSection() +
 
         '<section class="panel parent-panel parent-panel--reset">' +
           '<div class="section-head"><h2>Start over</h2></div>' +
@@ -195,8 +227,33 @@
         NQ.ui.toast(c.title + ' is closed for practice.', 'info');
       } else if (action === 'parent-reset') {
         openResetConfirm();
+      } else if (action === 'voice-choose') {
+        const name = btn.dataset.voiceName || '';
+        NQ.readAloud.setSelectedVoice(name === '' ? null : name);
+        render();
+      } else if (action === 'voice-preview') {
+        const name = btn.dataset.voiceName || '';
+        NQ.readAloud.speakSample(name === '' ? null : name);
       }
     });
+
+    /* Fill the voice list when the browser provides it late. */
+    if (NQ.readAloud && NQ.readAloud.hasApi && NQ.readAloud.hasApi()) {
+      const rerender = function () {
+        const screen = document.getElementById('screen-parent');
+        if (screen && screen.classList.contains('is-active')) render();
+      };
+      const s = window.speechSynthesis;
+      try { if (typeof s.addEventListener === 'function') s.addEventListener('voiceschanged', rerender); } catch (e) { /* no-op */ }
+      try { if (typeof window.addEventListener === 'function') window.addEventListener('voiceschanged', rerender); } catch (e) { /* no-op */ }
+      try {
+        const prev = s.onvoiceschanged;
+        s.onvoiceschanged = function (ev) {
+          if (typeof prev === 'function') { try { prev.call(s, ev); } catch (err) { /* no-op */ } }
+          rerender();
+        };
+      } catch (e) { /* no-op */ }
+    }
   }
 
   function openGate() {
