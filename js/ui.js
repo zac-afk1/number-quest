@@ -124,6 +124,7 @@
   };
 
   ui.closeModal = function (silent) {
+    if (NQ.readAloud) NQ.readAloud.stop();
     if (!currentModal) return;
     const m = currentModal;
     currentModal = null;
