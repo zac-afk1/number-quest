@@ -21,6 +21,11 @@
     });
   };
 
+  /* ---------- Read to me button on lesson slides ---------- */
+  ui.readAloudButton = function (slide) {
+    return NQ.readAloud && NQ.readAloud.buttonHTML ? NQ.readAloud.buttonHTML(slide) : '';
+  };
+
   /* ---------- Bottom navigation ---------- */
   ui.bottomNav = function (active) {
     const items = [
@@ -80,6 +85,7 @@
   /* ---------- Modal ---------- */
   ui.openModal = function (opts) {
     const o = Object.assign({ title: '', html: '', name: 'modal', className: '', dismissible: true, onMount: null }, opts || {});
+    if (NQ.readAloud) NQ.readAloud.stop();
     ui.closeModal(true);
     const root = document.getElementById('modal-root');
     const previousFocus = document.activeElement;
