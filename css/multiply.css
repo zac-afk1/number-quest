@@ -1,0 +1,176 @@
+/* Number Quest - multiplication chapters: equal groups, skip counting, dot arrays,
+   ten-frames for tens, split cards and the choice board for the three mini-games. */
+
+/* ============ Shared picture pieces ============ */
+.mg-helper-panel { margin-top: -2px; }
+.mg-helper-panel[hidden] { display: none; }
+
+.mg-dot {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent, #2E9E8F);
+  box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, .14);
+}
+.mg-dot--array { width: 13px; height: 13px; }
+.mg-dot--ten { width: 4px; height: 4px; box-shadow: none; background: var(--accent, #3D7BD9); }
+
+.mg-run {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: #FFF3D1;
+  color: #8A5A00;
+  font-size: .8rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1.5px #F0D089;
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-eq {
+  font-size: 1.08rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--deep, var(--teal-deep));
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mg-eq--sub { margin-top: -4px; font-size: .98rem; color: var(--ink); }
+
+/* ============ Equal groups ============ */
+.mg-groups { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.mg-groups__row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 7px; max-width: 100%; }
+.mg-group { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mg-group__box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 3px;
+  width: 62px;
+  min-height: 46px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #DCE6F0, 0 3px 0 #CBD8E8;
+}
+.mg-group__label { font-size: .74rem; font-weight: 800; line-height: 1; color: var(--ink-soft); }
+
+/* ============ Skip counting strips ============ */
+.mg-skip { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.mg-skip__row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .74);
+  box-shadow: inset 0 0 0 1.5px #E4ECF5;
+}
+.mg-skip__label { font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--deep, var(--teal-deep)); }
+.mg-skip .mg-dot { width: 9px; height: 9px; }
+.mg-skip .mg-group__box { width: auto; min-width: 28px; min-height: 0; gap: 2px; padding: 6px 7px; }
+.mg-skip .mg-run { height: 20px; min-width: 24px; font-size: .76rem; }
+
+/* ============ Dot array ============ */
+.mg-array { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
+.mg-array__row { display: flex; align-items: center; gap: 8px; }
+.mg-array__rowdots { display: flex; align-items: center; gap: 4px; }
+
+/* ============ Tens and ten-frames ============ */
+.mg-tens { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
+.mg-tens__group { display: flex; align-items: center; gap: 7px; max-width: 100%; }
+.mg-tens__label {
+  flex: none;
+  min-width: 40px;
+  padding: 4px 6px;
+  border-radius: 11px;
+  background: var(--deep, #2557A8);
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mg-tens__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.mg-tenchip {
+  display: grid;
+  grid-template-columns: repeat(5, 4px);
+  gap: 1px;
+  padding: 4px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #C9D9EE;
+}
+
+/* ============ Split card (two-digit times one-digit) ============ */
+.mg-split {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 320px;
+  padding: 11px 10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #DCE6F5, 0 4px 0 #C9D8EF;
+}
+.mg-split__top { display: flex; align-items: center; gap: 7px; font-weight: 900; color: var(--ink); }
+.mg-split__num { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mg-split__times { font-size: 1.15rem; color: var(--deep, #2557A8); font-variant-numeric: tabular-nums; }
+.mg-split__parts { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.mg-split__part {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 252px;
+  padding: 6px 9px;
+  border-radius: 14px;
+  font-size: .98rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.mg-split__part--tens { background: #EAF2FF; box-shadow: inset 0 0 0 1.5px #C6DAF6; color: #1F4F9A; }
+.mg-split__part--ones { background: #FFF3E6; box-shadow: inset 0 0 0 1.5px #F3D6B4; color: #9A5417; }
+.mg-split__chip { flex: none; min-width: 34px; padding: 4px 5px; border-radius: 10px; background: #fff; text-align: center; font-variant-numeric: tabular-nums; }
+.mg-split__work { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mg-split__plus { font-size: 1.1rem; font-weight: 900; line-height: 1; color: var(--deep, #2557A8); }
+.mg-split__total {
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--soft, #E1EDFF);
+  color: var(--deep, #2557A8);
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mg-split__hint { font-size: .86rem; font-weight: 700; line-height: 1.35; color: var(--ink-soft); text-align: center; }
+
+/* ============ Mini-game choice board ============ */
+.game-multiply { gap: 10px; }
+.prompt-card--multiply .prompt-sub { margin-top: 4px; }
+.mg-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mg-choice { min-height: 72px; font-size: clamp(1.45rem, 6.4vw, 1.85rem); }
+
+/* Small phone tweaks */
+@media (max-width: 350px) {
+  .mg-choice { min-height: 64px; }
+  .mg-dot { width: 10px; height: 10px; }
+  .mg-dot--array { width: 11px; height: 11px; }
+  .mg-array__rowdots { gap: 3px; }
+  .mg-group__box { width: 54px; padding: 5px; }
+  .mg-tens__label { min-width: 36px; font-size: .82rem; }
+  .mg-split__part { font-size: .9rem; }
+}
