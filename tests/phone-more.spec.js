@@ -104,7 +104,7 @@ test('two children share one phone: separate saves, switching, per-skill stats a
   await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('0/' + CHAPTERS.length);
   await expect(page.locator('.summary-grid .summary-card').nth(1)).toContainText('0/' + CHAPTERS.length * 3);
   await expect(page.locator('.summary-grid .summary-card').nth(2)).toContainText('0');
-  await expect(page.locator('.summary-grid .summary-card').nth(3)).toContainText('—');
+  await expect(page.locator('.summary-grid .summary-card').nth(3)).toContainText('\u2014');
   await expect(page.locator('[data-testid="skill-count-add"]')).toContainText('Not started yet');
 
   /* Map for Mia is back to one open quest; Leo's practice unlock is untouched. */
@@ -259,7 +259,7 @@ test('question generators produce valid, in-scope questions on every run', async
     const out = [];
     function check(cond, msg) { if (!cond) out.push(msg); }
     function evalFact(fact) {
-      const m = String(fact).match(/^(\d+) ([+−]) (\d+) = (\d+)$/);
+      const m = String(fact).match(/^(\d+) ([+\u2212]) (\d+) = (\d+)$/);
       if (!m) return null;
       return Number(m[4]) === (m[2] === '+' ? Number(m[1]) + Number(m[3]) : Number(m[1]) - Number(m[3]));
     }
@@ -329,6 +329,31 @@ test('question generators produce valid, in-scope questions on every run', async
               check(q.split.tRes === (ta - tb) * 10 && q.split.oRes === oa - ob, tag + ': split results wrong');
             }
             check(q.split.tRes + q.split.oRes === q.answer, tag + ': split does not add to answer');
+          } else if (ch.id === 'multiply-groups') {
+            check(q.groups >= 2 && q.groups <= 6, tag + ': bad group count');
+            check(q.answer === q.groups * q.per, tag + ': bad arithmetic');
+            if (q.skip) {
+              check([2, 5, 10].includes(q.per), tag + ': skip step should be 2, 5 or 10');
+              check(q.prompt.indexOf('Skip count by ' + q.per + ':') === 0 && q.prompt.endsWith(', ?'), tag + ': bad skip prompt');
+            } else {
+              check(q.per >= 2 && q.per <= 5 && q.answer <= 25, tag + ': group total too big');
+            }
+          } else if (ch.id === 'multiply-tables') {
+            check(a >= 2 && a <= 10 && b >= 2 && b <= 10, tag + ': factors out of range');
+            check(q.answer === a * b && a * b <= 100, tag + ': bad arithmetic');
+            check(q.rows === a && q.cols === b, tag + ': array shape mismatch');
+          } else if (ch.id === 'multiply-tens') {
+            if (q.mode === 'tens') {
+              check(a >= 20 && a <= 90 && a % 10 === 0 && q.tens === a / 10, tag + ': tens number wrong');
+              check(b >= 2 && b <= 6 && q.answer === a * b && q.answer <= 400, tag + ': bad tens product');
+            } else if (q.mode === 'split') {
+              check(a >= 21 && a <= 49 && a % 10 !== 0, tag + ': split number wrong');
+              check(b >= 2 && b <= 4 && q.answer === a * b && q.answer <= 200, tag + ': bad split product');
+              check(q.tensPart === Math.floor(a / 10) * 10 && q.onesPart === a % 10, tag + ': bad split parts');
+              check(q.partTens === q.tensPart * b && q.partOnes === q.onesPart * b && q.partTens + q.partOnes === q.answer, tag + ': bad split work');
+            } else {
+              out.push(tag + ': unknown multiply-tens mode');
+            }
           } else if (ch.id === 'divide-sharing') {
             check(q.total === q.groups * q.perGroup, tag + ': total should be groups times size');
             check(q.groups >= 2 && q.groups <= 5 && q.perGroup >= 2 && q.perGroup <= 5, tag + ': out of sharing range');
@@ -359,7 +384,7 @@ test('question generators produce valid, in-scope questions on every run', async
               check((a % 10) + (b % 10) >= 10, tag + ': ones do not carry');
               check(Math.floor(q.answer / 10) <= 9, tag + ': answer is 3 digits');
             } else {
-              check(q.op === '−' && q.borrow === true && q.carry === false, tag + ': subtract must borrow');
+              check(q.op === '\u2212' && q.borrow === true && q.carry === false, tag + ': subtract must borrow');
               check((a % 10) < (b % 10), tag + ': ones do not need a borrow');
               check(q.answer >= 10, tag + ': difference should stay 2-digit');
             }

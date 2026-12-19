@@ -3,7 +3,9 @@
 const base = require('@playwright/test');
 const { expect } = base;
 
-const CHAPTERS = ['count-add', 'count-sub', 'number-line', 'make-ten', 'fact-families', 'within-10', 'within-20', 'within-100', 'regrouping', 'divide-sharing', 'divide-facts', 'divide-long'];
+const CHAPTERS = ['count-add', 'count-sub', 'number-line', 'make-ten', 'fact-families', 'within-10', 'within-20', 'within-100', 'regrouping', 'multiply-groups', 'multiply-tables', 'multiply-tens', 'divide-sharing', 'divide-facts', 'divide-long'];
+const TOTAL = CHAPTERS.length;
+const TOTAL_STARS = TOTAL * 3;
 const TITLES = {
   'count-add': 'Apple Grove',
   'count-sub': 'Bubble Bay',
@@ -14,6 +16,9 @@ const TITLES = {
   'within-20': 'Cloud Castle',
   'within-100': 'Tens Town',
   'regrouping': 'Carry Canyon',
+  'multiply-groups': 'Skip Stone Shore',
+  'multiply-tables': 'Times Table Tower',
+  'multiply-tens': 'Tens Times Peak',
   'divide-sharing': 'Sharing Grove',
   'divide-facts': 'Fact Bridge',
   'divide-long': 'Divide Steps'
@@ -90,7 +95,7 @@ async function doTeach(page, opts = {}) {
     await expect(visual).toBeVisible();
     const visualHTML = await visual.innerHTML();
     expect(visualHTML.length, 'teach visual should not be empty').toBeGreaterThan(40);
-    if (!visualHTML.includes('<svg') && !visualHTML.includes('split-card') && !visualHTML.includes('teach-cards') && !visualHTML.includes('tenframe') && !visualHTML.includes('fact-family') && !visualHTML.includes('colsum')) {
+    if (!visualHTML.includes('<svg') && !visualHTML.includes('split-card') && !visualHTML.includes('teach-cards') && !visualHTML.includes('tenframe') && !visualHTML.includes('fact-family') && !visualHTML.includes('colsum') && !visualHTML.includes('mg-') && !visualHTML.includes('longdiv')) {
       throw new Error('teach visual has no drawing on slide ' + s.teachIndex);
     }
     if (opts.checkBack && s.teachIndex === 0 && s.teachTotal > 1 && !checkedBack) {
@@ -294,6 +299,37 @@ async function playCurrentQuestion(page, snap, opts = {}) {
     return;
   }
 
+  if (kind === 'multiply-groups' || kind === 'multiply-tables' || kind === 'multiply-tens') {
+    if (helpers) {
+      const helperBtn = page.locator('#game-stage [data-action="toggle-helper"]');
+      await helperBtn.click();
+      await expect(helperBtn).toHaveAttribute('aria-expanded', 'true');
+      const panel = page.locator('#game-stage [data-mg-helper]');
+      await expect(panel).toBeVisible();
+      if (kind === 'multiply-groups') {
+        await expect(panel.locator(q.skip ? '[data-testid="mg-skip"]' : '[data-testid="mg-groups"]')).toBeVisible();
+      } else if (kind === 'multiply-tables') {
+        await expect(panel.locator('[data-testid="mg-array"]')).toBeVisible();
+        await expect(panel.locator('.mg-dot')).toHaveCount(q.rows * q.cols);
+      } else {
+        await expect(panel.locator(q.mode === 'split' ? '[data-testid="mg-split"]' : '[data-testid="mg-tens"]')).toBeVisible();
+      }
+    }
+    if (wrongFirst) {
+      const wrong = q.choices.find((c) => String(c) !== String(q.answer));
+      await answerChoice(page, wrong);
+      const fb = page.locator('[data-testid="feedback-wrong"]');
+      await expect(fb).toBeVisible();
+      await expect(fb.locator('.feedback__text')).toHaveText(q.explain);
+      await expect(page.locator(`#game-stage [data-action="answer"][data-value="${String(wrong)}"]`).first()).toBeDisabled();
+      await expect(page.locator('#game-stage [data-mg-helper]')).toBeVisible();
+      await fb.locator('[data-action="retry"]').click();
+      await expect(page.locator('#feedback-slot .feedback')).toHaveCount(0);
+    }
+    await answerChoice(page, q.answer);
+    return;
+  }
+
   throw new Error('Unknown question kind: ' + kind);
 }
 
@@ -365,7 +401,7 @@ async function mapStats(page) {
 /* ===================================================================== */
 
 module.exports = {
-  test, expect, CHAPTERS, TITLES, CHOICE_KINDS,
+  test, expect, CHAPTERS, TOTAL, TOTAL_STARS, TITLES, CHOICE_KINDS,
   snapshot, createProfile, passGate, passGateAndUnlockAll, openQuest, doTeach,
   noOverflow, answerChoice, columnTap, playCurrentQuestion, playQuest, mapStats
 };
