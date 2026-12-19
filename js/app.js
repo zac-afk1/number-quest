@@ -8,7 +8,10 @@
   function show(name) {
     if (FLOW.indexOf(name) === -1) name = 'profiles';
     NQ.ui.closeModal(true);
-    if (current === 'parent' && name !== 'parent' && NQ.parent && NQ.parent.lock) NQ.parent.lock();
+    if (current === 'parent' && name !== 'parent') {
+      if (NQ.readAloud) NQ.readAloud.stop();
+      if (NQ.parent && NQ.parent.lock) NQ.parent.lock();
+    }
     document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('is-active'); });
     const target = document.getElementById('screen-' + name);
     if (target) target.classList.add('is-active');
