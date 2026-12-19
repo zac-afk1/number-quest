@@ -26,6 +26,9 @@
     bind();
     const p = NQ.profiles.getActive();
     if (!p) { NQ.app.show('profiles'); return; }
+    const backdrop = (NQ.shop && NQ.shop.activeBackdrop) ? NQ.shop.activeBackdrop(p) : null;
+    root.classList.toggle('backdrop-sunset', backdrop === 'sunset');
+    root.classList.toggle('backdrop-night', backdrop === 'night');
     const chapters = NQ.content.listChapters();
     const total = chapters.length;
     const stars = NQ.profiles.totalStars(p);
@@ -83,6 +86,13 @@
           '</div>' +
           '<div class="story-pip" aria-hidden="true">' + art.pip(p.look) + '</div>' +
         '</section>' +
+        (NQ.shop
+          ? '<button type="button" class="shop-entry" data-action="open-shop" data-testid="shop-entry" aria-label="Open Pip’s coin shop. You have ' + p.coins + ' coins.">' +
+              '<span class="shop-entry__pip" aria-hidden="true">' + art.pip(p.look) + '</span>' +
+              '<span class="shop-entry__copy"><small>Pip’s coin shop</small><strong>Spend coins on new looks</strong></span>' +
+              '<span class="shop-entry__coins">' + art.icon('coin') + '<b>' + p.coins + '</b></span>' +
+            '</button>'
+          : '') +
         '<div class="topic-banner"><span class="topic-banner__line"></span><span class="topic-banner__text">' + esc(NQ.content.listTopics()[0] ? NQ.content.listTopics()[0].name : 'Adventure') + '</span><span class="topic-banner__line"></span></div>' +
         '<div class="trail" data-testid="quest-trail">' + rows + '</div>' +
         '<p class="privacy-note">' + art.icon('heart') + ' No ads. No accounts. Progress stays on this phone.</p>' +
@@ -145,6 +155,10 @@
       const action = btn.dataset.action;
       if (action === 'open-players') {
         NQ.start.openPlayersModal();
+        return;
+      }
+      if (action === 'open-shop') {
+        if (NQ.shop) NQ.shop.open();
         return;
       }
       if (action === 'open-quest') {

@@ -9,7 +9,6 @@ const ASSETS = [
   './css/world.css',
   './css/lesson.css',
   './css/games.css',
-  './css/division.css',
   './js/core/utils.js',
   './js/core/art.js',
   './js/audio.js',
@@ -24,11 +23,7 @@ const ASSETS = [
   './js/content/within-20.js',
   './js/content/within-100.js',
   './js/content/regrouping.js',
-  './js/content/divide-sharing.js',
-  './js/content/divide-facts.js',
-  './js/content/divide-long.js',
   './js/visuals.js',
-  './js/division-visuals.js',
   './js/games/registry.js',
   './js/games/count.js',
   './js/games/takeaway.js',
@@ -39,9 +34,6 @@ const ASSETS = [
   './js/games/bridge.js',
   './js/games/tens-town.js',
   './js/games/column.js',
-  './js/games/divide-sharing.js',
-  './js/games/divide-facts.js',
-  './js/games/divide-long.js',
   './js/rewards.js',
   './js/profiles.js',
   './js/ui.js',
@@ -50,7 +42,11 @@ const ASSETS = [
   './js/parent.js',
   './js/lesson.js',
   './js/start.js',
-  './js/app.js'
+  './js/shop.js',
+  './js/report.js',
+  './js/app.js',
+  './css/shop.css',
+  './css/report.css'
 ];
 
 self.addEventListener('install', (event) => {

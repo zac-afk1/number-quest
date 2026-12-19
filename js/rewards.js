@@ -29,7 +29,14 @@
   };
 
   rewards.getLook = function (id) {
-    return rewards.looks.find(function (l) { return l.id === id; }) || rewards.looks[0];
+    const look = rewards.looks.find(function (l) { return l.id === id; });
+    if (look) return look;
+    /* Extra shop looks (js/shop.js) are kept apart from the free star looks. */
+    if (NQ.shop && NQ.shop.getLook) {
+      const shopLook = NQ.shop.getLook(id);
+      if (shopLook) return shopLook;
+    }
+    return rewards.looks[0];
   };
 
   rewards.looksUnlocked = function (totalStars) {
@@ -37,8 +44,14 @@
   };
 
   rewards.lookUnlocked = function (lookId, totalStars) {
-    const look = rewards.getLook(lookId);
-    return !!(look && totalStars >= look.stars);
+    const look = rewards.looks.find(function (l) { return l.id === lookId; });
+    if (look) return totalStars >= look.stars;
+    /* A shop look is unlocked only when this child has bought it with coins. */
+    if (NQ.shop && NQ.shop.getLook && NQ.shop.getLook(lookId)) {
+      const p = NQ.profiles.getActive();
+      return !!(p && NQ.shop.owns(p, lookId));
+    }
+    return false;
   };
 
   rewards.evaluate = function (profile, event) {

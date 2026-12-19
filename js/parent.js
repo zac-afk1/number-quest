@@ -119,6 +119,8 @@
           '<div class="skill-list">' + chapters.map(function (c) { return skillCard(c, p); }).join('') + '</div>' +
         '</section>' +
 
+        (NQ.report && NQ.report.panel ? NQ.report.panel(p) : '') +
+
         '<section class="panel parent-panel parent-panel--reset">' +
           '<div class="section-head"><h2>Start over</h2></div>' +
           '<p class="panel-text">Reset ' + esc(p.name) + '’s stars, coins, badges and practice unlocks. This cannot be undone.</p>' +
