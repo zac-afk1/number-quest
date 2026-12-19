@@ -96,6 +96,25 @@
     '</section>';
   }
 
+  function gateDifficultySection() {
+    const level = NQ.gate.getLevel();
+    const opts = [
+      { id: 'easy', label: 'Easier' },
+      { id: 'standard', label: 'Standard' },
+      { id: 'hard', label: 'Harder' }
+    ];
+    return '<section class="panel parent-panel" data-testid="gate-difficulty">' +
+      '<div class="section-head"><h2>Gate difficulty</h2><span>Grown-up access</span></div>' +
+      '<p class="panel-text">Choose how hard the grown-up question is. Applies the next time the gate opens.</p>' +
+      '<div class="gate-difficulty" role="group" aria-label="Gate difficulty">' +
+        opts.map(function (o) {
+          const on = level === o.id;
+          return '<button type="button" class="mini-btn' + (on ? ' is-selected' : '') + '" data-action="gate-difficulty" data-level="' + o.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + o.label + '</button>';
+        }).join('') +
+      '</div>' +
+    '</section>';
+  }
+
   function render() {
     const root = document.getElementById('screen-parent');
     if (!root) return;
@@ -152,6 +171,8 @@
         (NQ.report && NQ.report.panel ? NQ.report.panel(p) : '') +
 
         voicePickerSection() +
+
+        gateDifficultySection() +
 
         '<section class="panel parent-panel parent-panel--reset">' +
           '<div class="section-head"><h2>Start over</h2></div>' +
@@ -227,6 +248,12 @@
         NQ.ui.toast(c.title + ' is closed for practice.', 'info');
       } else if (action === 'parent-reset') {
         openResetConfirm();
+      } else if (action === 'gate-difficulty') {
+        const lvl = btn.dataset.level;
+        if (NQ.gate.setLevel(lvl)) {
+          render();
+          NQ.ui.toast('Gate difficulty set to ' + btn.textContent + '.', 'success');
+        }
       } else if (action === 'voice-choose') {
         const name = btn.dataset.voiceName || '';
         NQ.readAloud.setSelectedVoice(name === '' ? null : name);
@@ -256,36 +283,135 @@
     }
   }
 
+  let gateState = null;
+
+  function gateKeyLabel(d) {
+    if (d === '.') return 'Decimal point';
+    if (d === '-') return 'Minus';
+    return 'Digit ' + d;
+  }
+
+  function renderGateQuestion(w) {
+    if (!gateState) return;
+    const qEl = w.querySelector('[data-testid="gate-question"]');
+    const aEl = w.querySelector('[data-testid="gate-answer"]');
+    if (qEl) qEl.textContent = gateState.question.prompt;
+    if (aEl) aEl.textContent = gateState.entry === '' ? '?' : gateState.entry;
+  }
+
   function openGate() {
-    const options = [36, 42, 48];
+    const level = NQ.gate.getLevel();
+    const avoid = gateState ? gateState.question.prompt : (NQ.gate.currentQuestion ? NQ.gate.currentQuestion.prompt : null);
+    const q = NQ.gate.generate(level, avoid);
+    gateState = { level: level, question: q, entry: '' };
+    NQ.gate.currentQuestion = q;
+
+    const digits = ['1','2','3','4','5','6','7','8','9','0','.','-'];
+    const keysHtml = digits.map(function (d) {
+      return '<button type="button" class="key-btn" data-action="gate-digit" data-digit="' + d + '" data-gate-key="' + d + '" data-sfx="none" aria-label="' + gateKeyLabel(d) + '">' + d + '</button>';
+    }).join('') +
+      '<button type="button" class="key-btn key-btn--wide" data-action="gate-backspace" data-gate-backspace data-sfx="none" aria-label="Backspace">Del</button>' +
+      '<button type="button" class="key-btn key-btn--wide key-btn--ok" data-action="gate-enter" data-gate-enter data-sfx="none" aria-label="Enter">Enter</button>';
+
     const html =
       '<div class="gate">' +
         '<div class="gate__badge">' + art.icon('grownup') + '</div>' +
         '<p class="modal-text">This area is for grown-ups. Solve this to continue.</p>' +
-        '<div class="gate-question">6 × 7 = ?</div>' +
-        '<div class="gate-options">' +
-          options.map(function (n) { return '<button type="button" class="gate-btn" data-gate-answer="' + n + '" data-sfx="none">' + n + '</button>'; }).join('') +
-        '</div>' +
+        '<div class="gate-question" data-testid="gate-question" aria-live="polite">' + esc(q.prompt) + '</div>' +
+        '<div class="gate-answer" data-testid="gate-answer" data-gate-answer-display aria-live="polite">?</div>' +
+        '<div class="column-keypad gate-keypad" role="group" aria-label="Number pad">' + keysHtml + '</div>' +
         '<p class="gate-error" data-gate-error role="alert" hidden></p>' +
       '</div>';
+
     NQ.ui.openModal({ title: 'Grown-ups only', html: html, name: 'parent-gate', onMount: function (w) {
       const error = w.querySelector('[data-gate-error]');
-      w.querySelectorAll('[data-gate-answer]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const value = Number(btn.dataset.gateAnswer);
-          if (value === 42) {
+      function showError(text) {
+        if (error) { error.hidden = false; error.textContent = text; }
+      }
+      function clearError() {
+        if (error) { error.hidden = true; error.textContent = ''; }
+      }
+
+      function setEntry(v) {
+        gateState.entry = v;
+        renderGateQuestion(w);
+      }
+
+      w.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn || btn.disabled) return;
+        const action = btn.dataset.action;
+        if (action === 'gate-digit') {
+          const d = btn.dataset.digit;
+          if (gateState.entry.length >= 12) return;
+          if (d === '.') {
+            if (gateState.entry.indexOf('.') !== -1) return;
+            if (gateState.entry === '' || gateState.entry === '-') gateState.entry += '0';
+            gateState.entry += '.';
+          } else if (d === '-') {
+            if (gateState.entry !== '') return;
+            gateState.entry = '-';
+          } else {
+            gateState.entry += d;
+          }
+          clearError();
+          setEntry(gateState.entry);
+          NQ.audio.sfx('tap');
+          return;
+        }
+        if (action === 'gate-backspace') {
+          gateState.entry = gateState.entry.slice(0, -1);
+          clearError();
+          setEntry(gateState.entry);
+          NQ.audio.sfx('tap');
+          return;
+        }
+        if (action === 'gate-enter') {
+          const value = Number(gateState.entry);
+          if (gateState.entry === '' || !isFinite(value)) {
+            showError('Not quite. Try again.');
+            NQ.audio.sfx('wrong');
+            return;
+          }
+          if (Math.abs(value - gateState.question.answer) < 1e-9) {
             NQ.audio.sfx('unlock');
             sessionUnlocked = true;
+            gateState = null;
+            NQ.gate.currentQuestion = null;
             NQ.ui.closeModal(true);
             NQ.app.show('parent');
             return;
           }
-          btn.classList.add('is-wrong');
-          btn.disabled = true;
-          error.hidden = false;
-          error.textContent = 'Not quite. Try 6 × 7 again.';
           NQ.audio.sfx('wrong');
-        });
+          const prev = gateState.question.prompt;
+          const next = NQ.gate.generate(gateState.level, prev);
+          gateState.question = next;
+          gateState.entry = '';
+          NQ.gate.currentQuestion = next;
+          renderGateQuestion(w);
+          showError('Not quite. Try again.');
+          return;
+        }
+      });
+
+      /* Keyboard support */
+      w.addEventListener('keydown', function (e) {
+        if (e.key >= '0' && e.key <= '9') {
+          const btn = w.querySelector('[data-digit="' + e.key + '"]');
+          if (btn) { e.preventDefault(); btn.click(); }
+        } else if (e.key === '.') {
+          const btn = w.querySelector('[data-digit="."]');
+          if (btn) { e.preventDefault(); btn.click(); }
+        } else if (e.key === '-') {
+          const btn = w.querySelector('[data-digit="-"]');
+          if (btn) { e.preventDefault(); btn.click(); }
+        } else if (e.key === 'Backspace') {
+          const btn = w.querySelector('[data-action="gate-backspace"]');
+          if (btn) { e.preventDefault(); btn.click(); }
+        } else if (e.key === 'Enter') {
+          const btn = w.querySelector('[data-action="gate-enter"]');
+          if (btn) { e.preventDefault(); btn.click(); }
+        }
       });
     } });
   }
