@@ -3,7 +3,7 @@
 const base = require('@playwright/test');
 const { expect } = base;
 
-const CHAPTERS = ['count-add', 'count-sub', 'number-line', 'make-ten', 'fact-families', 'within-10', 'within-20', 'within-100', 'regrouping'];
+const CHAPTERS = ['count-add', 'count-sub', 'number-line', 'make-ten', 'fact-families', 'within-10', 'within-20', 'within-100', 'regrouping', 'divide-sharing', 'divide-facts', 'divide-long'];
 const TITLES = {
   'count-add': 'Apple Grove',
   'count-sub': 'Bubble Bay',
@@ -13,9 +13,12 @@ const TITLES = {
   'within-10': 'Balloon Hill',
   'within-20': 'Cloud Castle',
   'within-100': 'Tens Town',
-  'regrouping': 'Carry Canyon'
+  'regrouping': 'Carry Canyon',
+  'divide-sharing': 'Sharing Grove',
+  'divide-facts': 'Fact Bridge',
+  'divide-long': 'Divide Steps'
 };
-const CHOICE_KINDS = ['count-add', 'count-sub', 'number-line', 'make-ten', 'fact-family', 'within-10', 'within-20'];
+const CHOICE_KINDS = ['count-add', 'count-sub', 'number-line', 'make-ten', 'fact-family', 'within-10', 'within-20', 'divide-sharing', 'divide-facts'];
 
 const test = base.test.extend({
   errors: async ({ page }, use) => {
@@ -180,6 +183,20 @@ async function playCurrentQuestion(page, snap, opts = {}) {
         await expect(page.locator('#game-stage .bridge-helper')).toBeVisible();
         await expect(page.locator('#game-stage .bridge-helper .tenframe')).toHaveCount(2);
         await expect(page.locator('#game-stage .bridge-helper .tf-slot')).toHaveCount(20);
+      } else if (kind === 'divide-sharing') {
+        const dealBtn = page.locator('#game-stage [data-action="deal-out"]');
+        await dealBtn.click();
+        /* Wait for every apple to land in a basket, then for the helper to finish. */
+        await expect(page.locator('#game-stage .share-basket .share-apple')).toHaveCount(q.total, { timeout: 15000 });
+        await expect(dealBtn).toBeDisabled({ timeout: 15000 });
+        await expect(page.locator('#game-stage .share-basket')).toHaveCount(q.groups);
+        await expect(page.locator('#game-stage [data-deal-note]')).toContainText(q.mode === 'group' ? 'groups' : 'Each basket has ' + q.perGroup);
+      } else if (kind === 'divide-facts') {
+        const factBtn = page.locator('#game-stage [data-action="show-times-fact"]');
+        await factBtn.click();
+        await expect(factBtn).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator('#game-stage [data-testid="times-fact-helper"]')).toBeVisible();
+        await expect(page.locator('#game-stage .link-fact--times')).toContainText(q.a + ' × ' + q.b + ' = ' + q.product);
       }
     }
 
@@ -228,6 +245,24 @@ async function playCurrentQuestion(page, snap, opts = {}) {
     await expect(page.locator('#game-stage [data-ones-val]')).toHaveText(String(ones));
     await expect(page.locator('#game-stage [data-preview]')).toHaveText(`${tens * 10} + ${ones} = ${ans}`);
     await page.locator('#game-stage [data-action="check-build"]').click();
+    return;
+  }
+
+  if (kind === 'divide-long') {
+    if (helpers) {
+      await page.locator('#game-stage [data-action="long-help"]').click();
+      await expect(page.locator('#game-stage [data-testid="long-helper"]')).toContainText(q.steps[0].helper);
+    }
+    for (let i = 0; i < q.steps.length; i++) {
+      const step = q.steps[i];
+      await expect(page.locator('#game-stage .guide-prompt')).toHaveText(step.prompt);
+      if (step.type === 'ask') {
+        await page.locator(`.divide-keypad .key-btn[data-digit="${step.digit}"]`).click();
+      } else {
+        await page.locator('#game-stage [data-action="long-next"]').click();
+      }
+    }
+    await expect(page.locator('#game-stage .longdiv__rem')).toHaveCount(q.remainder > 0 ? 1 : 0);
     return;
   }
 
