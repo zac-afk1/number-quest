@@ -85,7 +85,9 @@ js/start.js             welcome screen and profile picker/creator
 js/app.js               screen routing and global buttons
 sw.js                   offline cache
 manifest.webmanifest    standalone app metadata
-tests/phone.spec.js     phone-size Playwright tests
+tests/helpers.js        shared test helpers and browser-error check
+tests/phone.spec.js     phone tests: first run, grown-up view, first quest, full journey
+tests/phone-more.spec.js  more phone tests: two children, sound, offline, small phone, generators
 ```
 
 All scripts share one global `NQ` namespace and load as classic scripts, so the app also works in simple WebViews and HTML readers.
