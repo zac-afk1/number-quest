@@ -3,11 +3,12 @@
   'use strict';
   const NQ = window.NQ;
   let current = 'profiles';
-  const FLOW = ['profiles', 'map', 'treasure', 'parent', 'lesson'];
+  const FLOW = ['profiles', 'map', 'flashcards', 'treasure', 'parent', 'lesson'];
 
   function show(name) {
     if (FLOW.indexOf(name) === -1) name = 'profiles';
     NQ.ui.closeModal(true);
+    if (current === 'flashcards' && name !== 'flashcards' && NQ.flashcards && NQ.flashcards.cleanup) NQ.flashcards.cleanup();
     if (current === 'parent' && name !== 'parent') {
       if (NQ.readAloud) NQ.readAloud.stop();
       if (NQ.parent && NQ.parent.lock) NQ.parent.lock();
@@ -18,6 +19,7 @@
     current = name;
     if (name === 'profiles') NQ.start.render();
     else if (name === 'map') NQ.map.render();
+    else if (name === 'flashcards') { if (NQ.flashcards) NQ.flashcards.render(); }
     else if (name === 'treasure') NQ.treasure.render();
     else if (name === 'parent') NQ.parent.render();
     NQ.ui.syncMuteButtons();
@@ -25,8 +27,8 @@
 
   function navigateTo(dest) {
     if (dest === 'parent') { NQ.parent.enter(); return; }
-    if ((dest === 'map' || dest === 'treasure') && !NQ.profiles.getActive()) { show('profiles'); return; }
-    if (dest === 'map' || dest === 'treasure' || dest === 'profiles') show(dest);
+    if ((dest === 'map' || dest === 'flashcards' || dest === 'treasure') && !NQ.profiles.getActive()) { show('profiles'); return; }
+    if (dest === 'map' || dest === 'flashcards' || dest === 'treasure' || dest === 'profiles') show(dest);
   }
 
   /* One click handler for sound, the mute button and bottom navigation. */
