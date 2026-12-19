@@ -6,18 +6,12 @@
   const ra = (NQ.readAloud = {});
 
   const RATE = 0.85;   /* calmer than the default rate of 1 */
-  const PITCH = 1.05;
-  const PREFERRED_VOICES = [
-    'samantha', 'karen', 'moira', 'tessa',
-    'google us english', 'google uk english female',
-    'microsoft aria', 'microsoft jenny', 'microsoft zira', 'microsoft libby', 'microsoft sonia',
-    'female'
-  ];
+  const STORAGE_KEY = 'number-quest.voice.v1';
+  const SAMPLE_TEXT = "Hi, I am Pip. Let's learn some math!";
 
   let reading = false;
   let activeBtn = null;
   let token = 0;
-  let preferredVoice = null;
 
   function synth() { return window.speechSynthesis || null; }
 
@@ -37,17 +31,61 @@
     return hasApi();
   }
 
-  function pickVoice() {
+  function isEnglish(v) {
+    return /^en([-_]|$)/i.test(String((v && v.lang) || ''));
+  }
+
+  function englishVoices() {
     const list = voices();
-    if (!list.length) return null;
-    const english = list.filter(function (v) { return /^en([-_]|$)/i.test(String(v.lang || '')); });
-    const pool = english.length ? english : list;
-    for (let i = 0; i < PREFERRED_VOICES.length; i++) {
-      const want = PREFERRED_VOICES[i];
-      const hit = pool.find(function (v) { return String(v.name || '').toLowerCase().indexOf(want) !== -1; });
-      if (hit) return hit;
+    const english = list.filter(isEnglish);
+    return english.length ? english : list;
+  }
+
+  function loadSelectedName() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw == null) return null;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed === 'string') return parsed || null;
+      if (parsed && typeof parsed === 'object' && typeof parsed.voice === 'string') return parsed.voice || null;
+      if (parsed === null) return null;
+      return null;
+    } catch (e) {
+      /* Old or odd saves must not break loading. */
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw && raw.charAt(0) !== '{' && raw.charAt(0) !== '[') return raw;
+      } catch (err) { /* no-op */ }
+      return null;
     }
-    return pool.find(function (v) { return v.localService; }) || pool[0];
+  }
+
+  function saveSelectedName(name) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, voice: name || null }));
+    } catch (e) { /* no-op */ }
+  }
+
+  let selectedName = hasApi() ? loadSelectedName() : loadSelectedName();
+
+  function selectedVoiceName() {
+    return selectedName;
+  }
+
+  function setSelectedVoice(name) {
+    selectedName = name ? String(name) : null;
+    saveSelectedName(selectedName);
+    stop();
+  }
+
+  function findVoice(name) {
+    if (!name) return null;
+    const list = voices();
+    return list.find(function (v) { return String(v && v.name) === String(name); }) || null;
+  }
+
+  function selectedVoice() {
+    return findVoice(selectedName);
   }
 
   /* Only the lesson words: the title, the slide text and the tip sentence. */
@@ -103,10 +141,10 @@
   }
 
   function speak(btn, slide) {
-    const s = synth();
     const text = ra.textForSlide(slide);
-    if (!s || !hasApi() || !text) { stop(); return; }
-
+    if (!text) { stop(); return; }
+    const s = synth();
+    if (!s || !hasApi()) { stop(); return; }
     stop();
     const mine = token;
     reading = true;
@@ -114,17 +152,16 @@
     paint(btn, true);
 
     const u = new window.SpeechSynthesisUtterance(text);
-    /* Read the voice list again right before speaking; iOS fills it in late. */
     try { s.getVoices(); } catch (e) { /* no-op */ }
-    const voice = pickVoice() || preferredVoice;
-    if (voice) {
-      u.voice = voice;
-      u.lang = voice.lang || 'en-US';
+    const v = selectedVoice();
+    if (v) {
+      u.voice = v;
+      if (v.lang) u.lang = v.lang;
+      else u.lang = 'en-US';
     } else {
       u.lang = 'en-US';
     }
     u.rate = RATE;
-    u.pitch = PITCH;
     u.volume = 1;
 
     function done() {
@@ -148,29 +185,52 @@
 
   ra.stop = stop;
   ra.available = available;
-  ra.isReading = function () { return reading; };
-  ra.speak = speak;
-  ra.pickVoice = pickVoice;
-  ra.voices = voices;
   ra.hasApi = hasApi;
+  ra.voices = voices;
+  ra.englishVoices = englishVoices;
+  ra.selectedVoiceName = selectedVoiceName;
+  ra.setSelectedVoice = setSelectedVoice;
+  ra.findVoice = findVoice;
+  ra.sampleText = SAMPLE_TEXT;
 
-  /* Ask the browser to load its voice list early, and listen for late arrivals. */
+  ra.speakSample = function (voiceName) {
+    const s = synth();
+    if (!s || !hasApi()) return;
+    stop();
+    const mine = token;
+    const name = (voiceName === undefined) ? selectedName : voiceName;
+    /* mark as sample (not button reading) */
+    const u = new window.SpeechSynthesisUtterance(SAMPLE_TEXT);
+    try { s.getVoices(); } catch (e) { /* no-op */ }
+    const v = name ? findVoice(name) : selectedVoice();
+    if (v) {
+      u.voice = v;
+      if (v.lang) u.lang = v.lang;
+      else u.lang = 'en-US';
+    } else {
+      u.lang = 'en-US';
+    }
+    u.rate = RATE;
+    u.volume = 1;
+
+    function done() {
+      if (mine !== token) return;
+      reading = false;
+      activeBtn = null;
+    }
+    u.onend = done;
+    u.onerror = done;
+
+    try {
+      s.speak(u);
+    } catch (e) { /* no-op */ }
+  };
+
+  ra.isReading = function () { return reading; };
+
+  /* Ask the browser to load its voice list early. */
   if (hasApi()) {
     try { synth().getVoices(); } catch (e) { /* no-op */ }
-    preferredVoice = pickVoice();
-    const onVoicesChanged = function () {
-      try { preferredVoice = pickVoice(); } catch (e) { /* no-op */ }
-    };
-    const s = synth();
-    try { if (typeof s.addEventListener === 'function') s.addEventListener('voiceschanged', onVoicesChanged); } catch (e) { /* no-op */ }
-    try { if (typeof window.addEventListener === 'function') window.addEventListener('voiceschanged', onVoicesChanged); } catch (e) { /* no-op */ }
-    try {
-      const prev = s.onvoiceschanged;
-      s.onvoiceschanged = function (ev) {
-        if (typeof prev === 'function') { try { prev.call(s, ev); } catch (err) { /* no-op */ } }
-        onVoicesChanged(ev);
-      };
-    } catch (e) { /* no-op */ }
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) stop();
