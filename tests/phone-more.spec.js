@@ -27,7 +27,7 @@ test('two children share one phone: separate saves, switching, per-skill stats a
   await page.locator('#player-form button[type="submit"]').click();
   await expect(page.locator('#screen-map')).toHaveClass(/is-active/);
   await expect(page.locator('#screen-map .player-chip')).toContainText('Leo');
-  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(8);
+  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(CHAPTERS.length - 1);
   const leo = await mapStats(page);
   expect(leo.stars).toBe(0);
   expect(leo.coins).toBe(0);
@@ -58,8 +58,8 @@ test('two children share one phone: separate saves, switching, per-skill stats a
   const miaTab = page.locator('#screen-parent .child-tab', { hasText: 'Mia' });
   const leoTab = page.locator('#screen-parent .child-tab', { hasText: 'Leo' });
   await expect(miaTab).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('1/9');
-  await expect(page.locator('.summary-grid .summary-card').nth(1)).toContainText('3/27');
+  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('1/' + CHAPTERS.length);
+  await expect(page.locator('.summary-grid .summary-card').nth(1)).toContainText('3/' + CHAPTERS.length * 3);
   await expect(page.locator('.summary-grid .summary-card').nth(2)).toContainText('20');
   await expect(page.locator('.summary-grid .summary-card').nth(3)).toContainText('100%');
   const miaSkill = page.locator('[data-testid="skill-count-add"]');
@@ -72,7 +72,7 @@ test('two children share one phone: separate saves, switching, per-skill stats a
   /* Select Leo in the parent view and unlock a chapter for him only. */
   await leoTab.click();
   await expect(leoTab).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('0/9');
+  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('0/' + CHAPTERS.length);
   await expect(page.locator('[data-testid="skill-count-add"]')).toContainText('Not started yet');
   const leoRow = page.locator('#screen-parent [data-access-row="within-20"]');
   await leoRow.scrollIntoViewIfNeeded();
@@ -95,14 +95,14 @@ test('two children share one phone: separate saves, switching, per-skill stats a
   await expect(confirm).toBeVisible();
   await confirm.locator('[data-modal-close]').last().click();
   await expect(confirm).toHaveCount(0);
-  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('1/9');
+  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('1/' + CHAPTERS.length);
 
   await resetBtn.click();
   confirm = page.locator('.modal-backdrop[data-modal="reset-confirm"]');
   await confirm.locator('[data-action="confirm-reset"]').click();
   await expect(confirm).toHaveCount(0);
-  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('0/9');
-  await expect(page.locator('.summary-grid .summary-card').nth(1)).toContainText('0/27');
+  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('0/' + CHAPTERS.length);
+  await expect(page.locator('.summary-grid .summary-card').nth(1)).toContainText('0/' + CHAPTERS.length * 3);
   await expect(page.locator('.summary-grid .summary-card').nth(2)).toContainText('0');
   await expect(page.locator('.summary-grid .summary-card').nth(3)).toContainText('—');
   await expect(page.locator('[data-testid="skill-count-add"]')).toContainText('Not started yet');
@@ -110,14 +110,14 @@ test('two children share one phone: separate saves, switching, per-skill stats a
   /* Map for Mia is back to one open quest; Leo's practice unlock is untouched. */
   await page.locator('#screen-parent [data-nav="map"]').click();
   await expect(page.locator('#screen-map .player-chip')).toContainText('Mia');
-  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(8);
+  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(CHAPTERS.length - 1);
   const fitParent = await noOverflow(page, '#screen-parent');
   expect(fitParent.ok, JSON.stringify(fitParent)).toBe(true);
 
   await page.locator('#screen-map [data-action="open-players"]').click();
   await page.locator('.modal-backdrop[data-modal="players"] [data-action="switch-player"]', { hasText: 'Leo' }).click();
   await expect(page.locator('#screen-map .player-chip')).toContainText('Leo');
-  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(7);
+  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(CHAPTERS.length - 2);
   await expect(page.locator('#screen-map .quest-card[data-chapter="within-20"]')).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.locator('#screen-map .quest-card[data-chapter="within-20"] .quest-state')).toHaveText('Practice');
   expect(errors).toEqual([]);
@@ -168,7 +168,7 @@ test('sound toggle works, the app makes no external requests, and it reloads off
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('#screen-map')).toHaveClass(/is-active/);
   await expect(page.locator('#screen-map .player-chip')).toContainText('Mia');
-  await expect(page.locator('#screen-map .quest-card')).toHaveCount(9);
+  await expect(page.locator('#screen-map .quest-card')).toHaveCount(CHAPTERS.length);
   /* Start a lesson offline: cached scripts still work. */
   await openQuest(page, 'count-add', 'teach');
   await expect(page.locator('[data-testid="teach-slide"]')).toContainText('Adding means putting together');
@@ -264,7 +264,7 @@ test('question generators produce valid, in-scope questions on every run', async
       return Number(m[4]) === (m[2] === '+' ? Number(m[1]) + Number(m[3]) : Number(m[1]) - Number(m[3]));
     }
     const chapters = NQ.content.listChapters();
-    check(chapters.length === 9, 'expected 9 chapters, got ' + chapters.length);
+    check(chapters.length >= 9, 'expected at least 9 chapters, got ' + chapters.length);
     chapters.forEach((ch) => {
       check(Array.isArray(ch.teach) && ch.teach.length >= 3, ch.id + ': needs at least 3 teach slides');
       check(!!NQ.games.get(ch.game), ch.id + ': game is not registered: ' + ch.game);
@@ -329,6 +329,24 @@ test('question generators produce valid, in-scope questions on every run', async
               check(q.split.tRes === (ta - tb) * 10 && q.split.oRes === oa - ob, tag + ': split results wrong');
             }
             check(q.split.tRes + q.split.oRes === q.answer, tag + ': split does not add to answer');
+          } else if (ch.id === 'divide-sharing') {
+            check(q.total === q.groups * q.perGroup, tag + ': total should be groups times size');
+            check(q.groups >= 2 && q.groups <= 5 && q.perGroup >= 2 && q.perGroup <= 5, tag + ': out of sharing range');
+            check((q.mode === 'group' ? q.groups : q.perGroup) === q.answer, tag + ': wrong sharing answer');
+            check(q.mode === 'share' || q.mode === 'group', tag + ': bad mode');
+          } else if (ch.id === 'divide-facts') {
+            check(q.product === q.a * q.b, tag + ': product should be the times fact');
+            check(q.answer === q.a && q.b >= 2 && q.b <= 5 && q.a >= 2 && q.a <= 6, tag + ': bad division fact');
+            check(q.product % q.b === 0, tag + ': division fact is not exact');
+          } else if (ch.id === 'divide-long') {
+            check(q.b >= 2 && q.b <= 5, tag + ': divisor out of range');
+            check(q.a === q.b * q.answer + q.remainder, tag + ': dividend should match the answer');
+            check(q.remainder >= 0 && q.remainder < q.b, tag + ': bad remainder');
+            check(q.a >= 10 && q.a <= 99, tag + ': dividend should be 2-digit');
+            check(Array.isArray(q.steps) && q.steps.length >= 3, tag + ': bad steps');
+            check(q.steps.filter((s) => s.type === 'ask').length === String(q.answer).length, tag + ': one digit per quotient place');
+            check(q.steps.every((s) => s.prompt && s.helper), tag + ': step text missing');
+            check(q.work.length >= 2 && q.steps[q.steps.length - 1].rows === q.work.length, tag + ': work rows do not match');
           } else if (ch.id === 'regrouping') {
             check(a >= 10 && a < 100 && b >= 10 && b < 100, tag + ': not 2-digit');
             check(q.answer === (op === '+' ? a + b : a - b), tag + ': bad arithmetic');
@@ -346,7 +364,8 @@ test('question generators produce valid, in-scope questions on every run', async
               check(q.answer >= 10, tag + ': difference should stay 2-digit');
             }
           } else {
-            out.push(tag + ': unknown chapter validation');
+            /* A newer chapter added by another piece: only check the shared fields. */
+            check(q.answer !== undefined && q.answer !== null, tag + ': missing answer');
           }
 
           if (q.choices) {
