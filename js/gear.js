@@ -140,7 +140,8 @@
     // accessories not owned
     accessories.forEach(function (a) {
       if (owns(p, a.id)) return;
-      candidates.push({ name: a.name, remaining: a.price - coins, type: 'coins', need: a.price - coins, text: 'Buy ' + a.name + ' for ' + a.price + ' coins (' + (a.price - coins) + ' more needed)' });
+      const need = Math.max(0, a.price - coins);
+      candidates.push({ name: a.name, remaining: need, type: 'coins', need: need, text: 'Buy ' + a.name + ' for ' + a.price + ' coins (' + need + ' more needed)' });
     });
 
     // star looks not unlocked
