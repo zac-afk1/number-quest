@@ -62,7 +62,18 @@ const ASSETS = [
   './js/games/multiply-choice.js',
   './js/games/multiply-groups.js',
   './js/games/multiply-tables.js',
-  './js/games/multiply-tens.js'
+  './js/games/multiply-tens.js',
+  './css/fractions.css',
+  './js/content/fraction-visuals.js',
+  './js/content/fraction-teach.js',
+  './js/content/fraction-line.js',
+  './js/content/fraction-slides.js',
+  './js/content/fraction-halves.js',
+  './js/content/fraction-parts.js',
+  './js/content/fraction-compare.js',
+  './js/games/fraction-pick.js',
+  './js/games/fraction-name.js',
+  './js/games/fraction-compare.js'
 ];
 
 self.addEventListener('install', (event) => {
