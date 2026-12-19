@@ -16,6 +16,24 @@
     return isFinite(v) && v >= 0 ? v : (fallback || 0);
   }
 
+  function normalizeFlashcardOp(o) {
+    o = (o && typeof o === 'object') ? o : {};
+    return {
+      bestTimed: Math.floor(num(o.bestTimed, 0)),
+      bestTimedStreak: Math.floor(num(o.bestTimedStreak, 0)),
+      timedPlays: Math.floor(num(o.timedPlays, 0)),
+      practiceCards: Math.floor(num(o.practiceCards, 0)),
+      practiceSessions: Math.floor(num(o.practiceSessions, 0))
+    };
+  }
+  function normalizeFlashcards(f) {
+    f = (f && typeof f === 'object') ? f : {};
+    return {
+      multiplication: normalizeFlashcardOp(f.multiplication),
+      division: normalizeFlashcardOp(f.division)
+    };
+  }
+
   function normalizeProfile(p) {
     const out = {
       id: String(p.id || NQ.util.uid('p')),
@@ -32,6 +50,7 @@
       gearOwned: Array.isArray(p.gearOwned) ? p.gearOwned.filter(function (x) { return typeof x === 'string'; }) : [],
       gearEquipped: (p.gearEquipped && typeof p.gearEquipped === 'object') ? p.gearEquipped : {},
       unlockables: Array.isArray(p.unlockables) ? p.unlockables.filter(function (x) { return typeof x === 'string'; }) : [],
+      flashcards: normalizeFlashcards(p.flashcards),
       title: (typeof p.title === 'string') ? p.title : null,
       createdAt: p.createdAt || Date.now()
     };
@@ -266,7 +285,38 @@
     p.gearEquipped = {};
     p.unlockables = [];
     p.title = null;
+    p.flashcards = normalizeFlashcards({});
     persist();
+  };
+
+  profiles.flashcardData = function (p, opKey) {
+    if (!p) return null;
+    if (!p.flashcards) p.flashcards = normalizeFlashcards({});
+    const key = opKey === 'division' ? 'division' : 'multiplication';
+    if (!p.flashcards[key]) p.flashcards[key] = normalizeFlashcardOp({});
+    return p.flashcards[key];
+  };
+
+  profiles.recordFlashcardTimed = function (opKey, score, streak) {
+    const p = profiles.getActive();
+    if (!p) return null;
+    const d = profiles.flashcardData(p, opKey);
+    const prevBest = d.bestTimed || 0;
+    const isNewBest = score > prevBest;
+    if (isNewBest) { d.bestTimed = score; d.bestTimedStreak = streak; }
+    d.timedPlays = (d.timedPlays || 0) + 1;
+    persist();
+    return { best: d.bestTimed, isNewBest: isNewBest, previousBest: prevBest };
+  };
+
+  profiles.recordFlashcardPractice = function (opKey, cards, correct) {
+    const p = profiles.getActive();
+    if (!p) return null;
+    const d = profiles.flashcardData(p, opKey);
+    d.practiceSessions = (d.practiceSessions || 0) + 1;
+    d.practiceCards = (d.practiceCards || 0) + (cards || 0);
+    persist();
+    return d;
   };
 
   profiles.avatarIds = function () { return AVATAR_IDS.slice(); };
