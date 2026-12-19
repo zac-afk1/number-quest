@@ -49,6 +49,25 @@
     if (badgeNames.length) badgeNames.forEach(function (n) { lines.push('- ' + n); });
     else lines.push('- None yet');
     lines.push('');
+    lines.push('GEAR AND UNLOCKABLES');
+    const gearOwned = Array.isArray(p.gearOwned) ? p.gearOwned : [];
+    if (gearOwned.length) {
+      gearOwned.forEach(function (id) {
+        const g = NQ.gear && NQ.gear.accessoryById ? NQ.gear.accessoryById[id] : null;
+        lines.push('- ' + (g ? g.name : id) + (g ? ' (' + g.slot + ')' : ''));
+      });
+    } else {
+      lines.push('- No gear yet');
+    }
+    const unlockables = Array.isArray(p.unlockables) ? p.unlockables : [];
+    if (unlockables.length) {
+      unlockables.forEach(function (id) {
+        const u = NQ.gear && NQ.gear.unlockableById ? NQ.gear.unlockableById[id] : null;
+        lines.push('- ' + (u ? u.name : id) + ' (unlockable)');
+      });
+    }
+    if (p.title) lines.push('Title: ' + p.title);
+    lines.push('');
     lines.push('SKILLS (first-try accuracy and plays)');
     chapters.forEach(function (c, i) {
       const r = progress[c.id];
@@ -77,36 +96,7 @@
         '<button type="button" class="btn btn--primary btn--small report-btn report-btn--copy" data-report-action="copy" data-testid="report-copy">' + art.icon('check') + ' Copy report</button>' +
         '<button type="button" class="btn btn--secondary btn--small report-btn" data-report-action="save" data-testid="report-save">' + art.icon('book') + ' Save as text</button>' +
         '<button type="button" class="btn btn--secondary btn--small report-btn" data-report-action="print" data-testid="report-print">' + art.icon('flag') + ' Print</button>' +
-      '</div>' +
-    '</section>';
-  }
-
-  function profileFor(btn) {
-    const host = btn.closest('[data-report-panel]');
-    const id = host ? host.getAttribute('data-report-child') : null;
-    return (id && NQ.profiles.get(id)) || NQ.profiles.getActive();
-  }
-
-  function legacyCopy(text) {
-    try {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.setAttribute('aria-hidden', 'true');
-      area.style.position = 'fixed';
-      area.style.top = '0';
-      area.style.left = '-9999px';
-      area.style.fontSize = '16px';
-      document.body.appendChild(area);
-      area.focus();
-      area.select();
-      area.setSelectionRange(0, area.value.length);
-      const ok = document.execCommand('copy');
-      document.body.removeChild(area);
-      return !!ok;
-    } catch (e) {
-      return false;
-    }
+      '</div>';
   }
 
   function copyReport(text) {
