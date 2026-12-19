@@ -68,13 +68,18 @@ test('grown-up view: gate, unlock one chapter, unlock all, and require the gate 
   await page.locator('#screen-map [data-nav="parent"]').click();
   const gate = page.locator('.modal-backdrop[data-modal="parent-gate"]');
   await expect(gate).toBeVisible();
-  await expect(gate).toContainText('6 × 7 = ?');
 
-  /* A wrong gate answer stays put; the right one opens the view. */
-  await gate.locator('[data-gate-answer="36"]').click();
+  /* A wrong gate answer stays put and shows a fresh question. */
+  const firstQ = await gate.locator('[data-testid="gate-question"]').textContent();
+  await gate.locator('.key-btn[data-digit="9"]').click();
+  await gate.locator('.key-btn[data-digit="9"]').click();
+  await gate.locator('.key-btn[data-digit="9"]').click();
+  await gate.locator('[data-action="gate-enter"]').click();
   await expect(gate.locator('[data-gate-error]')).toBeVisible();
   await expect(gate.locator('[data-gate-error]')).toContainText('Not quite');
   await expect(gate).toBeVisible();
+  const secondQ = await gate.locator('[data-testid="gate-question"]').textContent();
+  expect(secondQ).not.toBe(firstQ);
   await passGate(page);
 
   await expect(page.locator('[data-testid="parent-view"]')).toBeVisible();
