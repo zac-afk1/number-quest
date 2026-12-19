@@ -1,5 +1,5 @@
 /* Number Quest - small offline cache. The game works after the first full load. */
-const CACHE = 'number-quest-v5';
+const CACHE = 'number-quest-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -53,10 +53,12 @@ const ASSETS = [
   './js/shop.js',
   './js/report.js',
   './js/gear.js',
+  './js/flashcards.js',
   './js/app.js',
   './css/shop.css',
   './css/report.css',
   './css/gear.css',
+  './css/flashcards.css',
   './css/multiply.css',
   './js/content/multiply-groups.js',
   './js/content/multiply-tables.js',
