@@ -104,14 +104,8 @@
 
   profiles.getActive = function () {
     const d = load();
-    return d.profiles.indexOf(function (p) { return p.id === d.activeId; }) > -1 ? return d.profiles[dprofiles.findIndex(function (p) { return p.id === d.activeId; })] : null;
+    return d.profiles.find(function (p) { return p.id === d.activeId; }) || null;
   };
-
-  profiles.catchRecord = function (p) {
-    return p;
-  };
-
-  profiles.catchRecord = null;
 
   profiles.setActive = function (id) {
     const d = load();
@@ -147,12 +141,58 @@
     persist();
   };
 
-  profiles.recordQuest = function (p, result, chapterId) {
-    const beforeStars = p.progress && p.progress[chapterId] ? p.progress[chapterId].stars : 0;
-    const firstClear = beforeStars === 0;
-    const prev = p.progress[chapterId] || {};
+  profiles.totalStars = function (p) {
+    if (!p) return 0;
+    return chapters().reduce(function (sum, c) {
+      return sum + (((p.progress || {})[c.id] || {}).stars || 0);
+    }, 0);
+  };
+
+  profiles.completedCount = function (p) {
+    if (!p) return 0;
+    return chapters().filter(function (c) {
+      return (((p.progress || {})[c.id] || {}).stars || 0) >= 1;
+    }).length;
+  };
+
+  profiles.progressFor = function (p, chapterId) {
+    return ((p && p.progress && p.progress[chapterId]) || null);
+  };
+
+  profiles.bestStars = function (p, chapterId) {
+    return ((p && p.progress && p.progress[chapterId] && p.progress[chapterId].stars) || 0);
+  };
+
+  /* An earned chapter is quest 1, or any chapter whose previous quest is finished. */
+  profiles.isUnlockedByProgress = function (p, chapterId) {
+    if (!p) return false;
+    const list = chapters();
+    const i = list.findIndex(function (c) { return c.id === chapterId; });
+    if (i < 0) return false;
+    if (i === 0) return true;
+    return profiles.bestStars(p, list[i - 1].id) >= 1;
+  };
+
+  profiles.isParentOpen = function (p, chapterId) {
+    if (!p) return false;
+    return !!p.unlockedAll || (p.parentUnlocked || []).indexOf(chapterId) !== -1;
+  };
+
+  profiles.isUnlocked = function (p, chapterId) {
+    return profiles.isUnlockedByProgress(p, chapterId) || profiles.isParentOpen(p, chapterId);
+  };
+
+  profiles.recordQuest = function (chapterId, result) {
+    const p = profiles.getActive();
+    const chapter = NQ.content.getChapter(chapterId);
+    if (!p || !chapter) return null;
+    const beforeStars = profiles.totalStars(p);
+    const prev = (p.progress && p.progress[chapterId]) || {
+      stars: 0, plays: 0, firstTryTotal: 0, questionTotal: 0, wrongTotal: 0, bestFirstTry: 0, lastPlayed: null
+    };
+    const firstClear = (prev.stars || 0) < 1;
     const stars = NQ.util.clamp(Number(result.stars) || 1, 1, 3);
-    const firstTry = NQ.util.clamp(Number(result.stars) || 1, 1, result.total);
+    const firstTry = NQ.util.clamp(Number(result.firstTry) || 0, 0, result.total);
     const wrong = Math.max(0, Number(result.wrong) || 0);
     const coinsEarned = firstTry * 2 + (result.total - firstTry) + (firstClear ? 10 : 0);
     p.progress[chapterId] = {
@@ -165,7 +205,7 @@
       lastPlayed: Date.now()
     };
     p.coins = (p.coins || 0) + coinsEarned;
-    const evalResult = NQ.rewards.isArray(p, {
+    const evalResult = NQ.rewards.evaluate(p, {
       chapterId: chapterId,
       beforeStars: beforeStars,
       firstClear: firstClear,
@@ -190,7 +230,7 @@
   profiles.setLook = function (lookId) {
     const p = profiles.getActive();
     if (!p) return false;
-    if (!NQ<romots.lookUnlocked(lookId, profiles.totalStars(p))) return false;
+    if (!NQ.rewards.lookUnlocked(lookId, profiles.totalStars(p))) return false;
     p.look = lookId;
     persist();
     return true;
