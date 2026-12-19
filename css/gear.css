@@ -1,0 +1,24 @@
+/* Number Quest - gear and unlockables styles */
+.gear-panel { margin-top: 4px; }
+.gear-note { font-size: 13px; color: #3D5A73; margin: 6px 0; display: flex; align-items: center; gap: 6px; }
+.shop-hint--slot { font-weight: 700; margin-top: 8px; color: #3D5A73; text-transform: capitalize; }
+.shop-card__pip { position: relative; display: inline-block; }
+.gear-preview { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.unlockable-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.unlockable-card { background: #F7FAFF; border: 1.5px solid #DCE4F0; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.unlockable-card.is-earned { background: #FFF7E0; border-color: #FFD34E; }
+.unlockable-card.is-locked { opacity: .7; }
+.unlockable-card__ico { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: #7C5CE6; }
+.unlockable-card strong { font-size: 13px; }
+.unlockable-card small { font-size: 11px; color: #5A6B7D; }
+.trophy-shelf { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: #FFF7E0; border-radius: 12px; }
+.trophy-shelf__item { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #fff; color: #B8B8B8; }
+.trophy-shelf__item.is-earned { color: #D8911A; background: #FFF0C2; }
+.reward-unlockables { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.reward-unlockable { display: flex; gap: 10px; align-items: center; background: #FFF7E0; border: 1.5px solid #FFD34E; border-radius: 12px; padding: 10px; }
+.reward-unlockable__ico { color: #7C5CE6; }
+.reward-unlockable strong { display: block; font-size: 14px; }
+.reward-unlockable span { font-size: 12px; color: #5A6B7D; }
+.avatar--golden-frame { border: 3px solid #FFD34E; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+/* ensure pip svg accessories scale */
+.pip-svg .gear-preview { display: none; }
