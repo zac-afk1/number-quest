@@ -1,0 +1,19 @@
+{
+  "name": "Number Quest",
+  "short_name": "Number Quest",
+  "description": "A bright math adventure for ages 6 to 10. Learn addition and subtraction with Pip the Fox.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8EC",
+  "theme_color": "#8ED8FF",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

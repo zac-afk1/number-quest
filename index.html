@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8ED8FF">
+  <meta name="description" content="Number Quest is a bright math adventure for ages 6 to 10. Learn addition and subtraction by playing mini-games with Pip the Fox.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Number Quest">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <title>Number Quest</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/lesson.css">
+  <link rel="stylesheet" href="css/games.css">
+</head>
+<body>
+  <div id="app">
+    <section id="screen-profiles" class="screen screen--start" aria-label="Welcome to Number Quest"></section>
+    <section id="screen-map" class="screen screen--map" aria-label="Quest map"></section>
+    <section id="screen-treasure" class="screen screen--sub" aria-label="Treasure"></section>
+    <section id="screen-parent" class="screen screen--sub" aria-label="Grown-up view"></section>
+    <section id="screen-lesson" class="screen screen--lesson" aria-label="Quest"></section>
+    <div id="modal-root"></div>
+    <div id="confetti-root" aria-hidden="true"></div>
+    <div id="toast-root" aria-hidden="true"></div>
+  </div>
+  <noscript>
+    <p style="padding:24px;font-family:sans-serif;text-align:center">Number Quest needs JavaScript to run. Please turn on JavaScript in your browser.</p>
+  </noscript>
+
+  <!-- Core helpers and sound -->
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/art.js"></script>
+  <script src="js/audio.js"></script>
+
+  <!-- Learning content: one file per skill -->
+  <script src="js/content/registry.js"></script>
+  <script src="js/content/topics.js"></script>
+  <script src="js/content/counting-add.js"></script>
+  <script src="js/content/counting-sub.js"></script>
+  <script src="js/content/number-line.js"></script>
+  <script src="js/content/make-ten.js"></script>
+  <script src="js/content/fact-families.js"></script>
+  <script src="js/content/within-10.js"></script>
+  <script src="js/content/within-20.js"></script>
+  <script src="js/content/within-100.js"></script>
+  <script src="js/content/regrouping.js"></script>
+
+  <!-- Shared visuals and mini-games -->
+  <script src="js/visuals.js"></script>
+  <script src="js/games/registry.js"></script>
+  <script src="js/games/count.js"></script>
+  <script src="js/games/takeaway.js"></script>
+  <script src="js/games/numberline.js"></script>
+  <script src="js/games/maketen.js"></script>
+  <script src="js/games/factfamily.js"></script>
+  <script src="js/games/balloon.js"></script>
+  <script src="js/games/bridge.js"></script>
+  <script src="js/games/tens-town.js"></script>
+  <script src="js/games/column.js"></script>
+
+  <!-- Saves, rewards, screens and app start -->
+  <script src="js/rewards.js"></script>
+  <script src="js/profiles.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/quest-map.js"></script>
+  <script src="js/treasure.js"></script>
+  <script src="js/parent.js"></script>
+  <script src="js/lesson.js"></script>
+  <script src="js/start.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

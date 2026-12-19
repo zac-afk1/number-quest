@@ -1,0 +1,97 @@
+/* Number Quest - small offline cache. The game works after the first full load. */
+const CACHE = 'number-quest-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './favicon.svg',
+  './manifest.webmanifest',
+  './css/base.css',
+  './css/world.css',
+  './css/lesson.css',
+  './css/games.css',
+  './js/core/utils.js',
+  './js/core/art.js',
+  './js/audio.js',
+  './js/content/registry.js',
+  './js/content/topics.js',
+  './js/content/counting-add.js',
+  './js/content/counting-sub.js',
+  './js/content/number-line.js',
+  './js/content/make-ten.js',
+  './js/content/fact-families.js',
+  './js/content/within-10.js',
+  './js/content/within-20.js',
+  './js/content/within-100.js',
+  './js/content/regrouping.js',
+  './js/visuals.js',
+  './js/games/registry.js',
+  './js/games/count.js',
+  './js/games/takeaway.js',
+  './js/games/numberline.js',
+  './js/games/maketen.js',
+  './js/games/factfamily.js',
+  './js/games/balloon.js',
+  './js/games/bridge.js',
+  './js/games/tens-town.js',
+  './js/games/column.js',
+  './js/rewards.js',
+  './js/profiles.js',
+  './js/ui.js',
+  './js/quest-map.js',
+  './js/treasure.js',
+  './js/parent.js',
+  './js/lesson.js',
+  './js/start.js',
+  './js/app.js'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  /* Pages: try the network, fall back to the cached app shell when offline. */
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  /* Static files: cache first, then network. */
+  event.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      });
+    })
+  );
+});
