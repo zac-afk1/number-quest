@@ -66,3 +66,12 @@
 @media (prefers-reduced-motion: reduce) {
   .read-aloud.is-reading .read-aloud__wave { animation: none; opacity: 1; }
 }
+
+.voice-list { display: flex; flex-direction: column; gap: 8px; }
+.voice-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 12px; background: #fff;
+  box-shadow: inset 0 0 0 2px #EFE4D4;
+}
+.voice-row.is-selected { box-shadow: inset 0 0 0 2px #22B8A6; }
+.voice-name { flex: 1; font-weight: 700; font-size: .9rem; }
