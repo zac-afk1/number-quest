@@ -17,6 +17,7 @@
   let reading = false;
   let activeBtn = null;
   let token = 0;
+  let preferredVoice = null;
 
   function synth() { return window.speechSynthesis || null; }
 
@@ -30,9 +31,10 @@
     try { return s.getVoices() || []; } catch (e) { return []; }
   }
 
-  /* A phone with no speech voice gets no button. */
+  /* The button shows whenever the speech API exists; a missing voice list is fine
+     (iOS Safari fills it in later, often only after a user tap). */
   function available() {
-    return hasApi() && voices().length > 0;
+    return hasApi();
   }
 
   function pickVoice() {
@@ -69,7 +71,7 @@
   };
 
   ra.buttonHTML = function () {
-    if (!available()) return '';
+    if (!hasApi()) return '';
     return '<button type="button" class="read-aloud" data-action="read-aloud" data-testid="read-aloud" data-sfx="none" aria-pressed="false" aria-label="Read this slide to me">' +
       ra.icon() + '<span class="read-aloud__label">Read to me</span></button>';
   };
@@ -103,7 +105,7 @@
   function speak(btn, slide) {
     const s = synth();
     const text = ra.textForSlide(slide);
-    if (!s || !available() || !text) { stop(); return; }
+    if (!s || !hasApi() || !text) { stop(); return; }
 
     stop();
     const mine = token;
@@ -112,7 +114,9 @@
     paint(btn, true);
 
     const u = new window.SpeechSynthesisUtterance(text);
-    const voice = pickVoice();
+    /* Read the voice list again right before speaking; iOS fills it in late. */
+    try { s.getVoices(); } catch (e) { /* no-op */ }
+    const voice = pickVoice() || preferredVoice;
     if (voice) {
       u.voice = voice;
       u.lang = voice.lang || 'en-US';
@@ -145,10 +149,28 @@
   ra.stop = stop;
   ra.available = available;
   ra.isReading = function () { return reading; };
+  ra.speak = speak;
+  ra.pickVoice = pickVoice;
+  ra.voices = voices;
+  ra.hasApi = hasApi;
 
-  /* Ask the browser to load its voice list early. */
+  /* Ask the browser to load its voice list early, and listen for late arrivals. */
   if (hasApi()) {
     try { synth().getVoices(); } catch (e) { /* no-op */ }
+    preferredVoice = pickVoice();
+    const onVoicesChanged = function () {
+      try { preferredVoice = pickVoice(); } catch (e) { /* no-op */ }
+    };
+    const s = synth();
+    try { if (typeof s.addEventListener === 'function') s.addEventListener('voiceschanged', onVoicesChanged); } catch (e) { /* no-op */ }
+    try { if (typeof window.addEventListener === 'function') window.addEventListener('voiceschanged', onVoicesChanged); } catch (e) { /* no-op */ }
+    try {
+      const prev = s.onvoiceschanged;
+      s.onvoiceschanged = function (ev) {
+        if (typeof prev === 'function') { try { prev.call(s, ev); } catch (err) { /* no-op */ } }
+        onVoicesChanged(ev);
+      };
+    } catch (e) { /* no-op */ }
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) stop();
