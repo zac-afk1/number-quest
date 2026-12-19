@@ -1,5 +1,5 @@
 /* Number Quest - small offline cache. The game works after the first full load. */
-const CACHE = 'number-quest-v1';
+const CACHE = 'number-quest-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -73,7 +73,9 @@ const ASSETS = [
   './js/content/fraction-compare.js',
   './js/games/fraction-pick.js',
   './js/games/fraction-name.js',
-  './js/games/fraction-compare.js'
+  './js/games/fraction-compare.js',
+  './css/readaloud.css',
+  './js/readaloud.js'
 ];
 
 self.addEventListener('install', (event) => {
