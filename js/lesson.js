@@ -35,6 +35,7 @@
     const p = NQ.profiles.getActive();
     if (!chapter || !p) { NQ.app.show('profiles'); return; }
     NQ.ui.closeModal(true);
+    if (NQ.readAloud) NQ.readAloud.stop();
     state = {
       chapter: chapter,
       chapterId: chapter.id,
@@ -60,6 +61,7 @@
 
   /* ---------- Teach slides ---------- */
   function renderTeach() {
+    if (NQ.readAloud) NQ.readAloud.stop();
     const root = rootEl();
     const c = state.chapter;
     const p = NQ.profiles.getActive();
@@ -69,6 +71,7 @@
     state.teachIndex = i;
     const slide = slides[i];
     const last = i === slides.length - 1;
+    const readAloudHTML = NQ.ui.readAloudButton ? NQ.ui.readAloudButton(slide) : '';
     const dots = slides.map(function (_, n) {
       return '<span class="step-dot' + (n < i ? ' is-done' : '') + (n === i ? ' is-current' : '') + '"></span>';
     }).join('');
@@ -89,6 +92,7 @@
               '<div class="speech">' +
                 '<p>' + NQ.util.escapeHTML(slide.text) + '</p>' +
                 (slide.tip ? '<p class="speech__tip">' + art.icon('bulb') + ' <span>' + NQ.util.escapeHTML(slide.tip) + '</span></p>' : '') +
+                readAloudHTML +
               '</div>' +
             '</div>' +
           '</article>' +
@@ -102,6 +106,12 @@
     const scroll = root.querySelector('.lesson-scroll');
     if (scroll) scroll.scrollTop = 0;
 
+    const readBtn = root.querySelector('[data-action="read-aloud"]');
+    if (readBtn) readBtn.addEventListener('click', function () {
+      if (state.mode !== 'teach') return;
+      if (NQ.readAloud) NQ.readAloud.toggle(readBtn, slide);
+    });
+
     root.querySelectorAll('[data-action="teach-back"]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (state.mode !== 'teach') return;
@@ -109,6 +119,7 @@
           state.teachIndex--;
           renderTeach();
         } else {
+          if (NQ.readAloud) NQ.readAloud.stop();
           NQ.app.show('map');
         }
       });
@@ -127,6 +138,7 @@
 
   /* ---------- Play ---------- */
   function beginPlay() {
+    if (NQ.readAloud) NQ.readAloud.stop();
     state.mode = 'play';
     state.questions = state.chapter.generate() || [];
     state.qIndex = 0;
