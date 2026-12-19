@@ -1,0 +1,93 @@
+/* Number Quest - grown-up report: plain text preview, actions and print layout. */
+
+.parent-panel--report .panel-text strong { color: var(--ink); font-weight: 900; }
+.report-preview {
+  margin: 0;
+  padding: 12px 13px;
+  max-height: 270px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 16px;
+  background: #F7F9FC;
+  box-shadow: inset 0 0 0 1.5px #E6EBF2;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: .76rem;
+  line-height: 1.5;
+  color: #22304A;
+  white-space: pre-wrap;
+  word-break: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.report-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.report-btn { min-height: 48px; padding: 8px 10px; gap: 6px; font-size: .84rem; }
+.report-btn--copy { grid-column: 1 / -1; }
+.report-btn .ico { width: 1.05em; height: 1.05em; }
+
+@media (max-width: 350px) {
+  .report-preview { font-size: .7rem; }
+  .report-btn { font-size: .78rem; }
+}
+
+/* ---------- Printable version: only the report shows on paper ---------- */
+@media print {
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body.print-report #app {
+    height: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  body.print-report #app > * { display: none !important; }
+  body.print-report #screen-parent {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    background: #fff !important;
+    animation: none !important;
+  }
+  body.print-report .parent-scroll {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+  body.print-report .sub-header,
+  body.print-report .bottom-nav,
+  body.print-report .parent-scroll > *:not(.parent-panel--report) { display: none !important; }
+  body.print-report .parent-panel--report {
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  body.print-report .parent-panel--report .section-head {
+    display: block;
+    margin: 0 0 8px;
+  }
+  body.print-report .parent-panel--report .section-head > span,
+  body.print-report .report-actions,
+  body.print-report .parent-panel--report .panel-text { display: none !important; }
+  body.print-report .report-preview {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    font-size: 11.5pt;
+    line-height: 1.45;
+    color: #000 !important;
+  }
+}

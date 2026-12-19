@@ -1,0 +1,155 @@
+/* Number Quest - Pip's coin shop: map entry button, shop sheet, and quest map backgrounds. */
+
+/* ---------- Shop entry on the quest map ---------- */
+.shop-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 28px);
+  margin: 10px 14px 0;
+  min-height: 68px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #FFF3C9 0%, #FFE28A 100%);
+  box-shadow: inset 0 0 0 2px #FFD76B, 0 4px 0 #E2B23E, 0 8px 16px rgba(216, 145, 26, .16);
+  text-align: left;
+  transition: transform .12s var(--ease), box-shadow .12s var(--ease);
+}
+.shop-entry:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px #FFD76B, 0 1px 0 #E2B23E; }
+.shop-entry__pip {
+  width: 48px;
+  height: 50px;
+  flex: none;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #FFE6A6;
+  overflow: hidden;
+}
+.shop-entry__pip .pip-svg { width: 42px; height: auto; display: block; }
+.shop-entry__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.shop-entry__copy small { font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #8A5B05; }
+.shop-entry__copy strong { font-size: .95rem; font-weight: 900; color: #4E3000; }
+.shop-entry__coins {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 9px 5px 6px;
+  border-radius: 99px;
+  background: #fff;
+  font-size: .86rem;
+  font-weight: 900;
+  color: #945600;
+  box-shadow: 0 2px 0 #E9C46A;
+}
+.shop-entry__coins .ico { width: 18px; height: 18px; }
+
+/* ---------- Shop sheet ---------- */
+.modal--shop .modal__head h2 { font-size: 1.34rem; }
+.shop-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #FFF6D8 0%, #FFE8A3 100%);
+  box-shadow: inset 0 0 0 2px #FFDF8C;
+  margin-bottom: 12px;
+}
+.shop-wallet__coins { display: inline-flex; align-items: center; gap: 5px; font-weight: 900; color: #6B4200; font-size: 1.05rem; }
+.shop-wallet__coins .ico { width: 22px; height: 22px; }
+.shop-wallet__coins small { font-size: .76rem; font-weight: 800; color: #8A5B05; }
+.shop-wallet__tip { font-size: .72rem; font-weight: 700; color: #8A5B05; text-align: right; line-height: 1.3; }
+.shop-group { font-size: 1.02rem; font-weight: 900; letter-spacing: -.01em; margin: 14px 0 2px; }
+.shop-hint { font-size: .78rem; font-weight: 600; color: var(--ink-soft); line-height: 1.35; margin-bottom: 9px; }
+.shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 8px 10px;
+  border-radius: 20px;
+  background: #F6F9FD;
+  box-shadow: inset 0 0 0 2px #E8EEF6, 0 3px 0 #DBE4F0;
+  text-align: center;
+}
+.shop-card.is-equipped { background: #EDFBF6; box-shadow: inset 0 0 0 2.5px var(--teal), 0 3px 0 #BDE8DE; }
+.shop-card.is-owned:not(.is-equipped) { background: #FFFDF5; box-shadow: inset 0 0 0 2px #FFE4A3, 0 3px 0 #EFD083; }
+.shop-card__pip { width: 82px; height: 86px; display: grid; place-items: center; }
+.shop-card__pip .pip-svg { width: 82px; height: auto; display: block; }
+.shop-card__name { font-size: .9rem; font-weight: 900; line-height: 1.2; }
+.shop-card__desc { font-size: .72rem; line-height: 1.32; color: var(--muted); font-weight: 600; min-height: 2.6em; }
+.shop-card__status { font-size: .68rem; font-weight: 800; color: #7A6A52; line-height: 1.3; margin: 3px 0 7px; min-height: 1.8em; }
+.shop-card__btn { width: 100%; min-height: 44px; padding: 7px 8px; font-size: .8rem; gap: 4px; }
+.shop-card__btn .ico { width: 1.05em; height: 1.05em; }
+.shop-safe { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; font-size: .76rem; font-weight: 700; color: #8A7E70; text-align: center; }
+.shop-safe .ico { width: 14px; height: 14px; color: var(--coral); }
+
+/* Backdrop previews */
+.shop-swatch {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 96px;
+  height: 52px;
+  margin: 2px 0 6px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7), 0 2px 0 rgba(34, 48, 74, .12);
+}
+.shop-swatch i { position: absolute; left: 12%; right: 12%; bottom: -12px; height: 22px; border-radius: 50% 50% 0 0; background: #72CF9D; }
+.shop-swatch--classic { background: linear-gradient(180deg, #6259DD 0%, #8568EA 52%, #B88CF4 100%); }
+.shop-swatch--classic i { background: rgba(255, 255, 255, .25); }
+.shop-swatch--sunset { background: linear-gradient(180deg, #FFB07A 0%, #FFD3A6 48%, #FFF1DC 100%); }
+.shop-swatch--sunset i { background: #E9A45E; }
+.shop-swatch--night { background: radial-gradient(circle at 24% 30%, #fff 0 1.5px, transparent 2.4px), radial-gradient(circle at 68% 22%, #fff 0 1.7px, transparent 2.6px), radial-gradient(circle at 46% 56%, #fff 0 1.2px, transparent 2.2px), linear-gradient(180deg, #1B2557 0%, #33408A 48%, #6A62C4 100%); }
+.shop-swatch--night i { background: #4A4A9A; }
+.shop-backdrops { display: flex; gap: 8px; margin-bottom: 10px; }
+.shop-backdrop-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 16px;
+  background: #F6F9FD;
+  box-shadow: inset 0 0 0 2px #E8EEF6, 0 2px 0 #DBE4F0;
+  font-size: .82rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.shop-backdrop-opt .shop-swatch { margin: 0; width: 52px; height: 34px; }
+.shop-backdrop-opt .ico { width: 16px; height: 16px; color: #127567; }
+.shop-backdrop-opt.is-selected { background: #EDFBF6; box-shadow: inset 0 0 0 2.5px var(--teal), 0 2px 0 #BDE8DE; color: #116E62; }
+
+/* ---------- Quest map backgrounds (extra items) ---------- */
+.screen--map.backdrop-sunset { background: linear-gradient(180deg, #FFB07A 0%, #FFD3A6 30%, #FFF1DC 58%); }
+.screen--map.backdrop-sunset .topic-banner__text { color: #8A4B1F; }
+.screen--map.backdrop-sunset .topic-banner__line { background: repeating-linear-gradient(90deg, #EBC59F 0 6px, transparent 6px 12px); }
+.screen--map.backdrop-sunset .privacy-note { color: #7A5A3C; }
+.screen--map.backdrop-night {
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255, 255, 255, .9) 0 1.3px, transparent 2.3px),
+    radial-gradient(circle at 72% 9%, rgba(255, 255, 255, .8) 0 1.5px, transparent 2.6px),
+    radial-gradient(circle at 42% 22%, rgba(255, 255, 255, .7) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 88% 26%, rgba(255, 255, 255, .75) 0 1.3px, transparent 2.3px),
+    radial-gradient(circle at 58% 6%, rgba(255, 255, 255, .65) 0 1px, transparent 2px),
+    linear-gradient(180deg, #1B2557 0%, #33408A 34%, #6A62C4 68%, #B7AEEB 100%);
+}
+.screen--map.backdrop-night .topic-banner__text { color: #E9E6FF; }
+.screen--map.backdrop-night .topic-banner__line { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .4) 0 6px, transparent 6px 12px); }
+.screen--map.backdrop-night .privacy-note { color: #F1EFFF; }
+.screen--map.backdrop-night .trail { padding-bottom: 8px; }
+
+@media (max-width: 350px) {
+  .shop-entry { min-height: 62px; }
+  .shop-entry__copy strong { font-size: .88rem; }
+  .shop-card__pip, .shop-card__pip .pip-svg { width: 70px; }
+  .shop-card__btn { font-size: .74rem; }
+  .shop-wallet { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .shop-wallet__tip { text-align: left; }
+}
