@@ -67,7 +67,7 @@
       '<header class="world-header">' +
         '<button class="player-chip" type="button" data-action="open-players" aria-label="Players. Tap to switch player or add a player.">' +
           '<span class="player-chip__avatar">' + art.avatar(p.avatar) + '</span>' +
-          '<span class="player-chip__text"><small>' + esc(art.lookName(p.look)) + '</small><strong>' + esc(p.name) + '</strong></span>' +
+          '<span class="player-chip__text"><small>' + esc(art.lookName(p.look)) + (p.title ? ' · ' + esc(p.title) : '') + '</small><strong>' + esc(p.name) + '</strong></span>' +
         '</button>' +
         '<div class="header-stats">' +
           '<span class="stat-pill stat-pill--coin" aria-label="' + p.coins + ' coins">' + art.icon('coin') + '<b>' + p.coins + '</b></span>' +
