@@ -1,0 +1,14 @@
+{
+  "name": "number-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Number Quest - a phone-first math adventure for ages 6 to 10. Plain HTML, CSS and JavaScript.",
+  "scripts": {
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "test": "playwright test",
+    "test:phone": "playwright test --project=phone"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
