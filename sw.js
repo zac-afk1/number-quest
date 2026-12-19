@@ -54,7 +54,15 @@ const ASSETS = [
   './js/report.js',
   './js/app.js',
   './css/shop.css',
-  './css/report.css'
+  './css/report.css',
+  './css/multiply.css',
+  './js/content/multiply-groups.js',
+  './js/content/multiply-tables.js',
+  './js/content/multiply-tens.js',
+  './js/games/multiply-choice.js',
+  './js/games/multiply-groups.js',
+  './js/games/multiply-tables.js',
+  './js/games/multiply-tens.js'
 ];
 
 self.addEventListener('install', (event) => {
