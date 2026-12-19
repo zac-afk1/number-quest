@@ -30,6 +30,7 @@
   ui.bottomNav = function (active) {
     const items = [
       { id: 'map', label: 'Quest Map', icon: 'map' },
+      { id: 'flashcards', label: 'Flashcards', icon: 'book' },
       { id: 'treasure', label: 'Treasure', icon: 'treasure' },
       { id: 'parent', label: 'Grown-ups', icon: 'grownup' }
     ];
