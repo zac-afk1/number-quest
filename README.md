@@ -56,7 +56,7 @@ npm run start          # in one terminal
 npm run test:phone     # in another terminal
 ```
 
-The tests open the app at the root of `NQ_BASE_URL`, so the default local server (`http://127.0.0.1:3000`) is the simplest way to run them. The published site lives under `/number-quest/`; to smoke-test it, point a same-origin check at `https://zac-afk1.github.io/number-quest/` in a phone-size browser.
+The tests expect the app at the root of `NQ_BASE_URL`, so run them against the local server. To check the published site at https://zac-afk1.github.io/number-quest/, open it in a phone-size browser or run a short smoke check against that URL.
 
 `node_modules` is only needed for the tests. The game itself has no dependencies.
 
