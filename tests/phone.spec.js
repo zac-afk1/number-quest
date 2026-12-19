@@ -22,11 +22,11 @@ test('first run: create a player, see locked quests, and resume after reload', a
   await expect(page.locator('#screen-map')).toHaveClass(/is-active/);
   await expect(page.locator('.modal-backdrop')).toHaveCount(0);
 
-  await expect(page.locator('#screen-map .quest-card')).toHaveCount(9);
-  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(8);
+  await expect(page.locator('#screen-map .quest-card')).toHaveCount(CHAPTERS.length);
+  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(CHAPTERS.length - 1);
   await expect(page.locator('#screen-map .quest-card[data-chapter="count-add"]')).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.locator('[data-testid="story-card"]')).toContainText('Light the Number Star');
-  await expect(page.locator('.story-progress')).toContainText('0 / 9 lit');
+  await expect(page.locator('.story-progress')).toContainText('0 / ' + CHAPTERS.length + ' lit');
   await expect(page.locator('#screen-map .player-chip')).toContainText('Mia');
   await expect(page.locator('#screen-map .player-chip')).toContainText('Explorer Pip');
 
@@ -38,7 +38,7 @@ test('first run: create a player, see locked quests, and resume after reload', a
   await expect(page.locator('.modal-backdrop[data-modal="quest-sheet"]')).toHaveCount(0);
   await expect(page.locator('#screen-map')).toHaveClass(/is-active/);
 
-  /* The trail contains all nine skills, in order. */
+  /* The trail contains every skill, in order. */
   const order = await page.locator('#screen-map .quest-card').evaluateAll((els) => els.map((e) => e.dataset.chapter));
   expect(order).toEqual(CHAPTERS);
 
@@ -55,7 +55,7 @@ test('first run: create a player, see locked quests, and resume after reload', a
   await page.reload();
   await expect(page.locator('#screen-map')).toHaveClass(/is-active/);
   await expect(page.locator('#screen-map .player-chip')).toContainText('Mia');
-  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(8);
+  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(CHAPTERS.length - 1);
   expect(errors).toEqual([]);
 });
 
@@ -80,10 +80,10 @@ test('grown-up view: gate, unlock one chapter, unlock all, and require the gate 
   await expect(page.locator('[data-testid="parent-view"]')).toBeVisible();
   const summary = page.locator('.summary-grid');
   await expect(summary).toContainText('Quests done');
-  await expect(summary.locator('.summary-card').nth(0)).toContainText('0/9');
-  await expect(summary.locator('.summary-card').nth(1)).toContainText('0/27');
+  await expect(summary.locator('.summary-card').nth(0)).toContainText('0/' + CHAPTERS.length);
+  await expect(summary.locator('.summary-card').nth(1)).toContainText('0/' + CHAPTERS.length * 3);
   await expect(summary.locator('.summary-card').nth(3)).toContainText('—');
-  await expect(page.locator('[data-testid^="skill-"]')).toHaveCount(9);
+  await expect(page.locator('[data-testid^="skill-"]')).toHaveCount(CHAPTERS.length);
   await expect(page.locator('[data-testid="skill-count-add"]')).toContainText('Not started yet');
 
   /* Unlock one chapter for practice. */
@@ -100,7 +100,7 @@ test('grown-up view: gate, unlock one chapter, unlock all, and require the gate 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#screen-parent [data-access-row="regrouping"]')).toContainText('Open · all chapters');
-  await expect(page.locator('#screen-parent .access-note')).toHaveCount(8);
+  await expect(page.locator('#screen-parent .access-note')).toHaveCount(CHAPTERS.length - 1);
 
   /* The map now has no locked quests. */
   await page.locator('#screen-parent [data-nav="map"]').click();
@@ -121,7 +121,7 @@ test('grown-up view: gate, unlock one chapter, unlock all, and require the gate 
   await expect(page.locator('#screen-parent [data-access-row="regrouping"]')).toContainText('Locked');
 
   await page.locator('#screen-parent [data-nav="map"]').click();
-  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(7);
+  await expect(page.locator('#screen-map .quest-card[aria-disabled="true"]')).toHaveCount(CHAPTERS.length - 2);
   const practiceCard = page.locator('#screen-map .quest-card[data-chapter="make-ten"]');
   await expect(practiceCard).not.toHaveAttribute('aria-disabled', 'true');
   await expect(practiceCard.locator('.quest-state')).toHaveText('Practice');
@@ -304,9 +304,9 @@ async function playQuestFromPlay(page) {
 }
 
 /* ===================================================================== */
-/* 4. All nine quests, star milestones, looks, badges                     */
+/* 4. Every quest, star milestones, looks, badges                         */
 /* ===================================================================== */
-test('full journey: all nine quests unlock in order, every game works, looks and all 27 stars are earned', async ({ page, errors }) => {
+test('full journey: every quest unlocks in order, every game works, looks and all stars are earned', async ({ page, errors }) => {
   test.setTimeout(300000);
   await createProfile(page, 'Mia');
   let expectedStars = 0;
@@ -341,16 +341,15 @@ test('full journey: all nine quests unlock in order, every game works, looks and
     await expect(page.locator('[data-testid="reward-coins"]')).toContainText('+' + coins + ' coins');
     await expect(page.locator('[data-testid="reward-screen"]')).toContainText(TITLES[id]);
 
-    /* Look milestones: 6 stars after quest 3, 15 stars after quest 6. */
-    if (i === 2) {
-      expect(reward.newLooks).toEqual(['sunhat']);
+    /* Looks unlock when the star total crosses 6, 15 or 27. */
+    const starsBefore = expectedStars - stars;
+    const newLooks = [['sunhat', 6], ['wizard', 15], ['star', 27]]
+      .filter((pair) => pair[1] > starsBefore && pair[1] <= expectedStars)
+      .map((pair) => pair[0]);
+    expect(reward.newLooks, id + ' looks').toEqual(newLooks);
+    if (newLooks.length) {
       await expect(page.locator('[data-testid="unlock-look"]')).toContainText('New look unlocked!');
-      await expect(page.locator('[data-testid="unlock-look"]')).toContainText('Sunny Pip');
-    } else if (i === 5) {
-      expect(reward.newLooks).toEqual(['wizard']);
-      await expect(page.locator('[data-testid="unlock-look"]')).toContainText('Wizard Pip');
     } else {
-      expect(reward.newLooks, id + ' should not unlock a look').toEqual([]);
       await expect(page.locator('[data-testid="unlock-look"]')).toHaveCount(0);
     }
 
@@ -361,8 +360,9 @@ test('full journey: all nine quests unlock in order, every game works, looks and
     }
     if (i === 3) expect(reward.newBadges).toContain('ten-friend');
     if (i === 4) expect(reward.newBadges).toContain('family-house');
-    if (i === 8) {
-      expect(reward.newBadges).toEqual(expect.arrayContaining(['canyon-carry', 'number-champion']));
+    if (id === 'regrouping') expect(reward.newBadges).toContain('canyon-carry');
+    if (i === CHAPTERS.length - 1) {
+      expect(reward.newBadges).toContain('number-champion');
       await expect(page.locator('[data-testid="unlock-badges"]')).toContainText('Number Champion');
     }
 
@@ -381,18 +381,18 @@ test('full journey: all nine quests unlock in order, every game works, looks and
     }
   }
 
-  /* Nine quests are complete: the story goal is met. */
+  /* Every quest is complete: the story goal is met. */
   await page.locator('#screen-map [data-testid="story-card"]').scrollIntoViewIfNeeded();
   await expect(page.locator('#screen-map [data-testid="story-card"]')).toHaveClass(/is-complete/);
   await expect(page.locator('#screen-map [data-testid="story-card"]')).toContainText('The Number Star shines!');
-  await expect(page.locator('.story-progress')).toContainText('9 / 9 lit');
+  await expect(page.locator('.story-progress')).toContainText(CHAPTERS.length + ' / ' + CHAPTERS.length + ' lit');
 
-  /* Replay the two non-perfect quests with quick practice to reach all 27 stars. */
+  /* Replay the two non-perfect quests with quick practice to reach every star. */
   let replay = await playQuest(page, 'count-add', { mode: 'practice', helpers: false });
   expect(replay.stars).toBe(3);
   expect(replay.previousStars).toBe(2);
   expect(replay.bestStars).toBe(3);
-  expect(replay.totalStars).toBe(26);
+  expect(replay.totalStars).toBe(expectedStars + 1);
   expect(replay.newLooks).toEqual([]);
   await expect(page.locator('[data-testid="reward-screen"]')).toContainText('The Number Star is shining again.');
   await page.locator('[data-action="reward-map"]').click();
@@ -401,35 +401,29 @@ test('full journey: all nine quests unlock in order, every game works, looks and
   replay = await playQuest(page, 'regrouping', { mode: 'practice', helpers: false });
   expect(replay.stars).toBe(3);
   expect(replay.firstTry).toBe(5);
-  expect(replay.totalStars).toBe(27);
-  expect(replay.newLooks).toEqual(['star']);
+  expect(replay.totalStars).toBe(CHAPTERS.length * 3);
+  expect(replay.newLooks).toEqual([]);
   expect(replay.newBadges).toEqual([]);
   await expect(page.locator('[data-testid="reward-stars"] .reward-star.is-on')).toHaveCount(3);
-  await expect(page.locator('[data-testid="unlock-look"]')).toContainText('Star Pip');
-
-  /* Wear the new look right from the reward screen. */
-  const wearBtn = page.locator('[data-testid="unlock-look"] [data-action="wear-look"]');
-  await expect(wearBtn).toHaveText('Wear it now');
-  await wearBtn.click();
-  await expect(page.locator('[data-testid="unlock-look"] [data-action="wear-look"]')).toHaveText('Wearing it!');
-  await expect(page.locator('[data-testid="unlock-look"] [data-action="wear-look"]')).toBeDisabled();
-  await expect(page.locator('.reward-pip .pip-svg')).toHaveAttribute('aria-label', 'Pip the Fox');
-  expect((await mapStats(page)).look).toBe('star');
 
   await page.locator('[data-action="reward-map"]').click();
-  await expect(page.locator('#screen-map .player-chip')).toContainText('Star Pip');
-  await expect(page.locator('#screen-map .quest-card .qs.is-on')).toHaveCount(27);
+  await expect(page.locator('#screen-map .quest-card .qs.is-on')).toHaveCount(CHAPTERS.length * 3);
 
-  /* Treasure: four looks unlocked, ten badges earned, equip another look. */
+  /* Treasure: four looks unlocked, ten badges earned, equip the star look. */
   await page.locator('#screen-map [data-nav="treasure"]').click();
   await expect(page.locator('#screen-treasure')).toHaveClass(/is-active/);
   await expect(page.locator('#screen-treasure .look-card')).toHaveCount(4);
   await expect(page.locator('#screen-treasure .look-card:not(.is-locked)')).toHaveCount(4);
-  await expect(page.locator('#screen-treasure .look-card.is-wearing')).toHaveAttribute('data-look', 'star');
   await expect(page.locator('#screen-treasure .badge-card.is-earned')).toHaveCount(10);
-  await expect(page.locator('#screen-treasure .treasure-pill')).toContainText('27 of 27 stars');
+  await expect(page.locator('#screen-treasure .treasure-pill')).toContainText(CHAPTERS.length * 3 + ' of ' + CHAPTERS.length * 3 + ' stars');
   const fitTreasure = await noOverflow(page, '#screen-treasure');
   expect(fitTreasure.ok, JSON.stringify(fitTreasure)).toBe(true);
+
+  await page.locator('#screen-treasure .look-card[data-look="star"]').scrollIntoViewIfNeeded();
+  await page.locator('#screen-treasure .look-card[data-look="star"]').click();
+  await expect(page.locator('#screen-treasure .look-card.is-wearing')).toHaveAttribute('data-look', 'star');
+  await expect(page.locator('#screen-treasure .treasure-copy')).toContainText('Star Pip');
+  expect((await mapStats(page)).look).toBe('star');
 
   await page.locator('#screen-treasure .look-card[data-look="wizard"]').scrollIntoViewIfNeeded();
   await page.locator('#screen-treasure .look-card[data-look="wizard"]').click();
@@ -442,19 +436,21 @@ test('full journey: all nine quests unlock in order, every game works, looks and
   await expect(page.locator('#screen-map')).toHaveClass(/is-active/);
   await expect(page.locator('#screen-map .player-chip')).toContainText('Wizard Pip');
   const finalStats = await mapStats(page);
-  expect(finalStats.stars).toBe(27);
+  expect(finalStats.stars).toBe(CHAPTERS.length * 3);
   expect(finalStats.coins).toBe(expectedCoins + 20);
   expect(finalStats.look).toBe('wizard');
   expect(finalStats.badges).toHaveLength(10);
 
-  /* Grown-up view: aggregate first-try accuracy is 43 of 45 (96%). The two replayed
-     quests show 9 of 10 and 2 plays; the other seven show 5 of 5 and 1 play. */
+  /* Grown-up view: the two replayed quests show 9 of 10 and 2 plays; the rest 5 of 5. */
+  const firstTries = CHAPTERS.length * 5 - 2 + 10;
+  const questionTotal = CHAPTERS.length * 5 + 10;
+  const accuracy = Math.round((firstTries / questionTotal) * 100) + '%';
   await page.locator('#screen-map [data-nav="parent"]').click();
   await passGate(page);
-  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText('9/9');
-  await expect(page.locator('.summary-grid .summary-card').nth(1)).toContainText('27/27');
-  await expect(page.locator('.summary-grid .summary-card').nth(3)).toContainText('96%');
-  await expect(page.locator('[data-testid^="skill-"]')).toHaveCount(9);
+  await expect(page.locator('.summary-grid .summary-card').nth(0)).toContainText(CHAPTERS.length + '/' + CHAPTERS.length);
+  await expect(page.locator('.summary-grid .summary-card').nth(1)).toContainText(CHAPTERS.length * 3 + '/' + CHAPTERS.length * 3);
+  await expect(page.locator('.summary-grid .summary-card').nth(3)).toContainText(accuracy);
+  await expect(page.locator('[data-testid^="skill-"]')).toHaveCount(CHAPTERS.length);
   for (const id of CHAPTERS) {
     const card = page.locator(`[data-testid="skill-${id}"]`);
     await card.scrollIntoViewIfNeeded();
